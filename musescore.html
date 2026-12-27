@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TrompetTrainer – MuseScore-links</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23facc15'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E🎺%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0a101f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TrompetTrainer">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css?v=20261226b">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">🎺</span>
+      <span>Trompet<span class="brand-accent">Trainer</span></span>
+    </a>
+    <nav class="nav" aria-label="Hoofdnavigatie">
+      <a href="index.html">Meespelen</a>
+      <a href="musescore.html" class="active" aria-current="page">MuseScore</a>
+      <a href="grepen.html" class="nav-ghost" title="Bestaande grepentrainer">Grepen trainer ↗</a>
+      <button type="button" class="nav-share" id="shareAppBtn" title="Deel de link naar deze app">📤 Deel app</button>
+    </nav>
+  </header>
+
+  <main class="ms-shell">
+    <section class="ms-hero">
+      <p class="kicker">Bladmuziek</p>
+      <h1>MuseScore-links</h1>
+      <p class="lead">Alle partituren die ik op MuseScore heb gevonden voor <strong>Horen, lezen &amp; spelen 1</strong>, <strong>Pirates of the Caribbean</strong> en <strong>Waltz No. 2</strong> op één pagina. Open een score op MuseScore.com of kopieer de link om hem te bewaren.</p>
+      <div class="tip-box">
+        <strong>Zo gebruik je het in de MuseScore-app:</strong> klik op <em>Open op MuseScore</em>, log in en kies daar <em>Download</em> (PDF/MSCZ) of <em>Print</em> als dat bij de score en je account beschikbaar is. Officiële scores zijn gelicenseerd (soms alleen met MuseScore&nbsp;Pro of via aankoop); community-scores zijn meestal gratis. Een gedownload bestand (MSCZ, MusicXML of PDF) open je daarna in de MuseScore-app. Een web-link rechtstreeks in de app “uploaden” gaat niet: de app opent bestanden of je eigen MuseScore.com-bibliotheek.
+      </div>
+
+      <div class="ms-toolbar">
+        <div class="ms-search">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="msSearch" type="search" placeholder="Zoek op titel, auteur of instrument…" autocomplete="off" spellcheck="false" aria-label="Zoek in bladmuziek">
+        </div>
+        <span class="ms-count" id="msCount"></span>
+      </div>
+      <div class="chips" id="msChips" role="tablist" aria-label="Filter op categorie"></div>
+    </section>
+
+    <div id="msGroups"></div>
+
+    <section class="ms-links">
+      <h2>Verder zoeken op MuseScore</h2>
+      <p class="ms-group-intro">Gebruik deze zoeklinks voor meer (algemene) arrangementen van de oorspronkelijke melodieën.</p>
+      <div class="ms-searchlinks" id="msSearchLinks"></div>
+    </section>
+
+    <p class="page-footer" id="msFooter"></p>
+  </main>
+
+  <script src="data.js?v=20261226a"></script>
+  <script>
+  (() => {
+    'use strict';
+    const DATA = window.TRUMPET_DATA;
+    if (!DATA) {
+      document.body.innerHTML = '<p style="padding:24px;color:#fecaca">data.js kon niet geladen worden. Zorg dat data.js naast musescore.html staat.</p>';
+      return;
+    }
+    const MS = DATA.musescore;
+    const $ = (id) => document.getElementById(id);
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = (s = '') => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    const els = { search: $('msSearch'), count: $('msCount'), chips: $('msChips'), groups: $('msGroups'), links: $('msSearchLinks'), footer: $('msFooter') };
+    let filter = 'all';
+    let query = '';
+    const totalItems = MS.categories.reduce((a, c) => a + c.items.length, 0);
+
+    function renderChips() {
+      const all = `<button type="button" class="chip" role="tab" data-filter="all">Alles<span class="chip-count">${totalItems}</span></button>`;
+      const cats = MS.categories.map((c) => `<button type="button" class="chip" role="tab" data-filter="${esc(c.id)}">${esc(c.title)}<span class="chip-count">${c.items.length}</span></button>`).join('');
+      els.chips.innerHTML = all + cats;
+      updateChipState();
+    }
+    function updateChipState() {
+      els.chips.querySelectorAll('.chip').forEach((b) => {
+        const on = b.dataset.filter === filter;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function matchItem(m, q) {
+      if (!q) return true;
+      return norm([m.title, m.author, m.instrument, m.note].join(' ')).includes(q);
+    }
+
+    function cardHtml(m) {
+      const official = m.official ? '<span class="ms-badge">officieel</span>' : '';
+      const author = m.author && m.author.trim() ? m.author : 'MuseScore-gebruiker';
+      return `<article class="ms-card">
+        <div class="ms-card-top"><h3>${esc(m.title)}</h3>${official}</div>
+        <p class="ms-author">${esc(author)}</p>
+        <span class="ms-pill">${esc(m.instrument || 'Muziek')}</span>
+        <p class="ms-note">${esc(m.note)}</p>
+        <div class="ms-actions">
+          <a class="btn primary small" href="${esc(m.url)}" target="_blank" rel="noopener">Open op MuseScore ↗</a>
+          <button type="button" class="btn small" data-copy="${esc(m.url)}">Kopieer link</button>
+        </div>
+      </article>`;
+    }
+
+    function renderGroups() {
+      const q = norm(query.trim());
+      const activeCats = MS.categories.filter((c) => filter === 'all' || filter === c.id);
+      let html = '';
+      let shown = 0;
+      activeCats.forEach((c) => {
+        const items = c.items.filter((m) => matchItem(m, q));
+        if (!items.length) return;
+        shown += items.length;
+        const product = c.product ? `<a class="ms-product" href="${esc(c.product.url)}" target="_blank" rel="noopener">🛒 ${esc(c.product.label)} ↗</a>` : '';
+        html += `<section class="ms-group" id="cat-${esc(c.id)}" aria-label="${esc(c.title)}">
+          <div class="ms-group-head"><h2>${esc(c.title)}</h2><span class="count">${items.length}${items.length !== c.items.length ? ' van ' + c.items.length : ''}</span></div>
+          <p class="ms-group-intro">${esc(c.intro)}</p>
+          ${product}
+          <div class="ms-cards">${items.map(cardHtml).join('')}</div>
+        </section>`;
+      });
+      if (!shown) {
+        html = '<div class="ms-empty">Geen partituren gevonden met deze zoekterm of dit filter.<br>Wis de zoekterm of kies “Alles”.</div>';
+      }
+      els.groups.innerHTML = html;
+      els.count.textContent = `${shown} van ${totalItems} partituren`;
+    }
+
+    function renderSearchLinks() {
+      els.links.innerHTML = MS.searchLinks.map((l) =>
+        `<a class="searchlink" href="${esc(l.url)}" target="_blank" rel="noopener">🔎 ${esc(l.label)} ↗</a>`).join('');
+    }
+
+    function renderFooter() {
+      els.footer.innerHTML = `Overzicht samengesteld op 24 december 2026 · ${totalItems} partituren · Deze pagina werkt offline; de MuseScore- en YouTube-links hebben internet nodig. · <a href="index.html">Terug naar Meespelen</a>`;
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* fallback */ }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    function init() {
+      renderChips();
+      renderGroups();
+      renderSearchLinks();
+      renderFooter();
+
+      els.search.addEventListener('input', (e) => {
+        query = e.target.value;
+        renderGroups();
+      });
+      els.chips.addEventListener('click', (e) => {
+        const b = e.target.closest('.chip');
+        if (!b) return;
+        filter = b.dataset.filter;
+        updateChipState();
+        renderGroups();
+      });
+      els.groups.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-copy]');
+        if (!b) return;
+        const original = b.textContent;
+        const ok = await copyText(b.dataset.copy);
+        if (ok) {
+          b.textContent = 'Gekopieerd ✓';
+        } else {
+          b.textContent = 'Kopieer via venster';
+          window.prompt('Kopieer de link:', b.dataset.copy);
+        }
+        clearTimeout(b._timer);
+        b._timer = setTimeout(() => { b.textContent = original; }, 1600);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const t = e.target;
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return;
+          e.preventDefault();
+          els.search.focus();
+          els.search.select();
+        }
+      });
+    }
+    init();
+  })();
+  </script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app-common.js?v=20261226a"></script>
+</body>
+</html>

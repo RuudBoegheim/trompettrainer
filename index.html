@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TrompetTrainer – Meespelen</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23facc15'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E🎺%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0a101f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TrompetTrainer">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css?v=20261226b">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">🎺</span>
+      <span>Trompet<span class="brand-accent">Trainer</span></span>
+    </a>
+    <nav class="nav" aria-label="Hoofdnavigatie">
+      <a href="index.html" class="active" aria-current="page">Meespelen</a>
+      <a href="musescore.html">MuseScore</a>
+      <a href="grepen.html" class="nav-ghost" title="Bestaande grepentrainer">Grepen trainer ↗</a>
+      <button type="button" class="nav-share" id="shareAppBtn" title="Deel de link naar deze app">📤 Deel app</button>
+    </nav>
+  </header>
+
+  <div id="fileNotice" class="file-notice" hidden>
+    ⚠️ <strong>Je opent de app rechtstreeks als bestand.</strong> Daardoor blokkeert YouTube ingesloten video's (fout 153). Start de app via <strong>Start Meespeelapp.bat</strong> in deze map; dan opent hij via een lokale server en werken de video's wel. Een lokaal audiobestand en de <a href="musescore.html">MuseScore-pagina</a> werken ook zonder de startknop.
+  </div>
+
+  <main class="app-shell">
+    <aside class="picker" aria-label="Kies een nummer">
+      <div class="picker-head">
+        <h1>Kies een nummer <small id="listCount"></small></h1>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input id="searchInput" type="search" placeholder="Zoek op nummer of titel…" autocomplete="off" spellcheck="false" aria-label="Zoek een nummer">
+          <span class="search-kbd" aria-hidden="true"><kbd>/</kbd></span>
+        </div>
+        <div class="filter-row">
+          <select id="lessonFilter" aria-label="Filter op les"></select>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="dot" style="background:#facc15"></i>VanLent</span>
+          <span><i class="dot" style="background:#f472b6"></i>Gerard Viet</span>
+          <span><i class="dot" style="background:#38bdf8"></i>Alex Ricart</span>
+          <span><i class="dot" style="background:#34d399"></i>Donna Trumpet</span>
+          <span><i class="dot" style="background:#a78bfa"></i>Arno Roesems (sax)</span>
+        </div>
+      </div>
+      <div class="track-list" id="trackList" role="listbox" aria-label="Nummers"></div>
+    </aside>
+
+    <section class="player-panel" aria-label="Speler">
+      <div class="now-playing">
+        <div class="now-badge" id="nowBadge">1</div>
+        <div class="now-text">
+          <p class="kicker" id="nowKicker">Les 1 · Horen, lezen &amp; spelen 1</p>
+          <h2 id="nowTitle">Open de Brug!</h2>
+          <p class="now-sub" id="nowSub" hidden></p>
+        </div>
+      </div>
+
+      <div class="source-picker">
+        <p class="source-label" id="sourceLabel">Kies een bron</p>
+        <div id="sourcePicker"></div>
+      </div>
+
+      <div class="stage">
+        <div class="video-wrap" id="videoWrap">
+          <div id="ytplayer"></div>
+          <div class="yt-placeholder" id="ytPlaceholder">Video wordt geladen…</div>
+          <div class="video-fallback" id="ytFallback" hidden>
+            <strong id="ytFallbackTitle">YouTube-video kon niet geladen worden</strong>
+            <span id="ytFallbackText">Open de video rechtstreeks op YouTube.</span>
+            <a class="btn small" id="ytFallbackLink" href="#" target="_blank" rel="noopener">Open op YouTube ↗</a>
+          </div>
+        </div>
+        <div class="local-panel" id="localPanel" hidden>
+          <div class="mylib-helper">
+            <div class="mylib-head"><span aria-hidden="true">🔑</span> Officiële audio via MyLibrary</div>
+            <p class="mylib-text">Gebruik je <strong>eigen code uit het boek</strong> op de officiële site van Hal Leonard. De code blijft alleen op dit apparaat; de app opent de site en kopieert je code.</p>
+            <div class="mylib-row">
+              <input id="mylibCode" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="MyLibrary-code">
+              <button class="btn small primary" id="mylibOpen" type="button">Open MyLibrary ↗</button>
+            </div>
+            <p class="mylib-status" id="mylibStatus" aria-live="polite"></p>
+            <p class="mylib-note">Download daar je track (voor eigen gebruik) en kies hieronder <strong>Kies of sleep een audiobestand</strong>.</p>
+          </div>
+          <label class="dropzone" id="dropzone" for="localFile" tabindex="0" role="button">
+            <span class="dz-icon" aria-hidden="true">🎵</span>
+            <strong>Kies of sleep een audiobestand</strong>
+            <span>mp3, m4a, wav, ogg of flac · blijft alleen op dit apparaat</span>
+          </label>
+          <input id="localFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" hidden>
+          <div id="localLoaded" hidden>
+            <div class="local-file-meta">
+              <span class="name" id="localFileName"></span>
+              <button class="btn small" id="clearLocalBtn" type="button">Wissen</button>
+            </div>
+            <audio id="localAudio" controls preload="metadata"></audio>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary" id="playBtn" type="button">▶ Afspelen</button>
+        <button class="btn" id="restartBtn" type="button" title="Terug naar het begin">↺ Begin</button>
+        <button class="btn toggle" id="loopBtn" type="button" aria-pressed="false">🔁 Herhalen: uit</button>
+        <a class="btn ghost" id="ytLink" href="#" target="_blank" rel="noopener">Open op YouTube ↗</a>
+      </div>
+
+      <div class="tempo-card">
+        <div class="tempo-head">
+          <label for="rateSlider">Tempo / afspeelsnelheid</label>
+          <output class="rate-val" id="rateVal" for="rateSlider">1,00×</output>
+        </div>
+        <p class="rate-sub" id="rateSub">100% van normaal tempo</p>
+        <input id="rateSlider" type="range" min="0.5" max="1.5" step="0.05" value="1" aria-label="Afspeelsnelheid">
+        <div class="presets" id="ratePresets"></div>
+        <p class="snap-note" id="snapNote" hidden></p>
+        <p class="hint">1,00× = normaal tempo. Werkt op de YouTube-video én op een lokaal audiobestand. Bij YouTube zijn alleen de snelheden beschikbaar die YouTube aanbiedt (meestal 0,5 · 0,75 · 1 · 1,25 · 1,5×); de app kiest dan de dichtstbijzijnde stand.</p>
+      </div>
+
+      <p class="source-info" id="sourceInfo"></p>
+      <p class="shortcuts">Sneltoetsen: <kbd>spatie</kbd> play/pauze · <kbd>←</kbd> <kbd>→</kbd> vorig/volgend nummer · <kbd>-</kbd> <kbd>+</kbd> tempo · <kbd>/</kbd> zoeken</p>
+    </section>
+  </main>
+
+  <script src="data.js?v=20261226a"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const DATA = window.TRUMPET_DATA;
+    if (!DATA) {
+      document.body.innerHTML = '<p style="padding:24px;color:#fecaca">data.js kon niet geladen worden. Zorg dat data.js naast index.html staat.</p>';
+      return;
+    }
+
+    const SOURCE_ORDER = ['vanlent', 'viet', 'alex', 'donna', 'arno'];
+    const IS_FILE = window.location.protocol === 'file:';
+    const STORE_KEY = 'trompetTrainer.meespelen.v1';
+    const RATE_MIN = 0.5, RATE_MAX = 1.5, RATE_STEP = 0.05;
+    const PRESETS = [0.5, 0.75, 1, 1.25, 1.5];
+    const ALL_TRACKS = [...DATA.tracks, ...DATA.extras];
+    const $ = (id) => document.getElementById(id);
+
+    const els = {
+      listCount: $('listCount'), searchInput: $('searchInput'), lessonFilter: $('lessonFilter'), fileNotice: $('fileNotice'),
+      trackList: $('trackList'), nowBadge: $('nowBadge'), nowKicker: $('nowKicker'), nowTitle: $('nowTitle'), nowSub: $('nowSub'),
+      sourceLabel: $('sourceLabel'), sourcePicker: $('sourcePicker'),
+      videoWrap: $('videoWrap'), ytPlaceholder: $('ytPlaceholder'), ytFallback: $('ytFallback'), ytFallbackLink: $('ytFallbackLink'),
+      ytFallbackTitle: $('ytFallbackTitle'), ytFallbackText: $('ytFallbackText'),
+      localPanel: $('localPanel'), dropzone: $('dropzone'), localFile: $('localFile'), localLoaded: $('localLoaded'),
+      localFileName: $('localFileName'), clearLocalBtn: $('clearLocalBtn'), localAudio: $('localAudio'),
+      mylibCode: $('mylibCode'), mylibOpen: $('mylibOpen'), mylibStatus: $('mylibStatus'),
+      playBtn: $('playBtn'), restartBtn: $('restartBtn'), loopBtn: $('loopBtn'), ytLink: $('ytLink'),
+      rateVal: $('rateVal'), rateSub: $('rateSub'), rateSlider: $('rateSlider'), ratePresets: $('ratePresets'), snapNote: $('snapNote'),
+      sourceInfo: $('sourceInfo'),
+    };
+
+    // ---------- Helpers ----------
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const norm = (s = '') => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const ytWatchUrl = (id) => 'https://www.youtube.com/watch?v=' + encodeURIComponent(id);
+    const fmtRate = (r) => r.toFixed(2).replace('.', ',') + '×';
+    const fmtShort = (r) => String(Math.round(r * 100) / 100).replace('.', ',') + '×';
+
+    // ---------- State ----------
+    let state = {
+      trackKey: 't1', rate: 1, loop: false, sourceByTrack: {},
+      query: '', lessonFilter: 'all',
+    };
+    let currentTrack = null;
+    let currentSources = [];
+    let currentSource = null;
+
+    function loadState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+        if (raw && typeof raw === 'object') {
+          if (typeof raw.trackKey === 'string') state.trackKey = raw.trackKey;
+          if (typeof raw.rate === 'number' && isFinite(raw.rate)) state.rate = raw.rate;
+          if (typeof raw.loop === 'boolean') state.loop = raw.loop;
+          if (raw.sourceByTrack && typeof raw.sourceByTrack === 'object') state.sourceByTrack = raw.sourceByTrack;
+        }
+      } catch (e) { /* localStorage niet beschikbaar */ }
+      if (!ALL_TRACKS.some((t) => t.key === state.trackKey)) state.trackKey = 't1';
+      state.rate = clamp(Math.round(state.rate / RATE_STEP) * RATE_STEP, RATE_MIN, RATE_MAX);
+    }
+    function safeSave() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify({
+          trackKey: state.trackKey, rate: state.rate, loop: state.loop, sourceByTrack: state.sourceByTrack,
+        }));
+      } catch (e) { /* niets */ }
+    }
+
+    // ---------- YouTube IFrame API ----------
+    let ytApiReady = false, ytApiLoading = false, ytPlayer = null, ytReady = false;
+    let ytTargetVideo = null, ytCurrentVideoId = null, ytWantsPlay = false, ytTimeout = null, ytFailed = false;
+
+    function onYouTubeApiReady() {
+      ytApiReady = true;
+      if (currentSource && currentSource.videoId) {
+        if (!ytPlayer) createYTPlayer(ytTargetVideo || currentSource.videoId);
+      }
+    }
+    window.onYouTubeIframeAPIReady = onYouTubeApiReady;
+
+    function ensureYTApi() {
+      if (ytApiReady || ytApiLoading) return;
+      ytApiLoading = true;
+      window.onYouTubeIframeAPIReady = onYouTubeApiReady;
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      s.onerror = () => { if (currentSource && currentSource.type === 'youtube') showYtFallback(false); };
+      document.head.appendChild(s);
+      clearTimeout(ytTimeout);
+      ytTimeout = setTimeout(() => {
+        if (currentSource && currentSource.type === 'youtube' && (!ytApiReady || !ytReady)) showYtFallback(false);
+      }, 7000);
+    }
+
+    function createYTPlayer(videoId) {
+      if (!ytApiReady || ytPlayer) return;
+      ytPlayer = new YT.Player('ytplayer', {
+        width: '100%', height: '100%', videoId,
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, autoplay: 0, controls: 1 },
+        events: { onReady: onYTReady, onStateChange: onYTStateChange, onError: onYTError },
+      });
+      ytCurrentVideoId = videoId;
+    }
+
+    function onYTReady() {
+      ytReady = true;
+      clearTimeout(ytTimeout);
+      els.ytPlaceholder.hidden = true;
+      hideYtFallback();
+      applyRateToMedia();
+      syncYTVideo();
+      updatePlayButton();
+    }
+
+    function onYTStateChange(e) {
+      if (!window.YT) return;
+      if (e.data === YT.PlayerState.PLAYING) {
+        els.ytPlaceholder.hidden = true;
+        hideYtFallback();
+        applyRateToMedia();
+      }
+      if (e.data === YT.PlayerState.ENDED && state.loop) {
+        try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch (err) { /* niets */ }
+      }
+      updatePlayButton();
+    }
+
+    function onYTError(e) {
+      ytFailed = true;
+      els.ytPlaceholder.hidden = true;
+      showYtFallback(false, e && e.data);
+      updatePlayButton();
+    }
+
+    function showYtFallback(isFileMode, code) {
+      const id = (currentSource && currentSource.videoId) || ytTargetVideo;
+      els.ytFallbackLink.href = id ? ytWatchUrl(id) : '#';
+      if (isFileMode || IS_FILE) {
+        els.ytFallbackTitle.textContent = 'YouTube-video’s werken niet als je dit bestand rechtstreeks opent';
+        els.ytFallbackText.innerHTML = 'Start de app via <strong>Start Meespeelapp.bat</strong> in de map <em>meespeelapp</em>; dan opent de app via een lokale server en spelen de video’s wel. Of open de video direct op YouTube.';
+      } else {
+        els.ytFallbackTitle.textContent = 'YouTube-video kon niet geladen worden' + (code ? ` (foutcode ${code})` : '');
+        els.ytFallbackText.textContent = 'Open de video rechtstreeks op YouTube, of probeer een andere bron of een lokaal audiobestand.';
+      }
+      els.ytFallback.hidden = false;
+      els.ytPlaceholder.hidden = true;
+      clearTimeout(ytTimeout);
+    }
+    function hideYtFallback() { els.ytFallback.hidden = true; }
+
+    function loadYouTube(videoId, wantsPlay) {
+      ytTargetVideo = videoId;
+      ytWantsPlay = !!wantsPlay;
+      if (IS_FILE) {
+        ytFailed = true;
+        showYtFallback(true);
+        updatePlayButton();
+        return;
+      }
+      ytFailed = false;
+      hideYtFallback();
+      els.ytPlaceholder.hidden = !!ytReady;
+      if (!ytApiReady) { ensureYTApi(); return; }
+      if (!ytPlayer) { createYTPlayer(videoId); return; }
+      if (!ytReady) return;
+      syncYTVideo();
+    }
+
+    function syncYTVideo() {
+      if (!ytPlayer || !ytReady || !currentSource || currentSource.type !== 'youtube') { updatePlayButton(); return; }
+      const target = ytTargetVideo || currentSource.videoId;
+      if (ytCurrentVideoId !== target) {
+        ytCurrentVideoId = target;
+        if (ytWantsPlay) {
+          ytWantsPlay = false;
+          ytPlayer.loadVideoById(target);
+        } else {
+          ytPlayer.cueVideoById(target);
+        }
+        scheduleRateApply();
+      } else if (ytWantsPlay) {
+        ytWantsPlay = false;
+        ytPlayer.playVideo();
+        scheduleRateApply();
+      }
+      updatePlayButton();
+    }
+
+    function scheduleRateApply() {
+      [150, 500, 1100].forEach((ms) => setTimeout(() => {
+        if (currentSource && currentSource.type === 'youtube' && ytReady) applyRateToMedia();
+      }, ms));
+    }
+
+    function pauseYouTube() {
+      ytWantsPlay = false;
+      if (ytPlayer && ytReady) {
+        try { ytPlayer.pauseVideo(); } catch (e) { /* niets */ }
+      }
+    }
+
+    // ---------- Local audio ----------
+    let localUrl = null, localFileName = null;
+
+    function handleLocalFile(file) {
+      if (!file) return;
+      const ok = (file.type && file.type.indexOf('audio/') === 0) || /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|webm)$/i.test(file.name);
+      if (!ok) { alert('Kies een audiobestand (mp3, m4a, wav, ogg of flac).'); return; }
+      if (localUrl) URL.revokeObjectURL(localUrl);
+      localUrl = URL.createObjectURL(file);
+      localFileName = file.name;
+      els.localAudio.pause();
+      els.localAudio.src = localUrl;
+      els.localAudio.loop = state.loop;
+      try {
+        els.localAudio.preservesPitch = true;
+        els.localAudio.webkitPreservesPitch = true;
+        els.localAudio.mozPreservesPitch = true;
+      } catch (e) { /* niets */ }
+      els.localAudio.playbackRate = state.rate;
+      els.localAudio.load();
+      els.localAudio.play().catch(() => { /* autoplay geweigerd */ });
+      renderLocalPanel();
+      updatePlayButton();
+    }
+
+    function clearLocalFile() {
+      if (els.localAudio) {
+        try { els.localAudio.pause(); } catch (e) { /* niets */ }
+        els.localAudio.removeAttribute('src');
+        try { els.localAudio.load(); } catch (e) { /* niets */ }
+      }
+      if (localUrl) URL.revokeObjectURL(localUrl);
+      localUrl = null;
+      localFileName = null;
+      renderLocalPanel();
+      updatePlayButton();
+    }
+
+    function renderLocalPanel() {
+      const hasFile = !!localFileName;
+      els.dropzone.hidden = hasFile;
+      els.localLoaded.hidden = !hasFile;
+      if (hasFile) els.localFileName.textContent = localFileName;
+    }
+
+    // ---------- Tracklijst ----------
+    function initLessonFilter() {
+      const opts = ['<option value="all">Alle nummers</option>'];
+      for (let i = 1; i <= 20; i++) opts.push(`<option value="${i}">Les ${i}</option>`);
+      opts.push('<option value="extra">Extra stukken</option>');
+      els.lessonFilter.innerHTML = opts.join('');
+    }
+
+    function getFilteredSections() {
+      const q = norm(state.query.trim());
+      const f = state.lessonFilter;
+      const exactNum = /^\d+$/.test(q) ? Number(q) : null;
+      const hls = DATA.tracks.filter((t) => {
+        if (f === 'extra') return false;
+        if (f !== 'all' && t.lesson !== Number(f)) return false;
+        if (!q) return true;
+        if (exactNum !== null) return t.number === exactNum;
+        return norm([t.number, t.title, t.titleEn || ''].join(' ')).includes(q);
+      });
+      const extras = DATA.extras.filter((t) => {
+        if (f !== 'all' && f !== 'extra') return false;
+        if (!q) return true;
+        if (exactNum !== null) return false;
+        const hay = [t.title, t.subtitle, t.kicker,
+          ...t.groups.flatMap((g) => g.items.map((it) => it.label + ' ' + it.channel + ' ' + it.note))].join(' ');
+        return norm(hay).includes(q);
+      });
+      return { hls, extras };
+    }
+
+    function sourceDots(t) {
+      return SOURCE_ORDER.filter((k) => t.sources[k]).map((k) =>
+        `<i class="dot" style="background:${DATA.sources[k].color}" title="${esc(DATA.sources[k].title)}"></i>`).join('');
+    }
+
+    function trackItemHtml(t) {
+      const active = t.key === state.trackKey;
+      const cls = 'track-item' + (t.type === 'extra' ? ' extra' : '') + (active ? ' active' : '');
+      if (t.type === 'hls') {
+        const hasVideo = SOURCE_ORDER.some((k) => t.sources[k]);
+        const meta = hasVideo
+          ? `<span class="dots">${sourceDots(t)}</span><span>Les ${t.lesson}</span>`
+          : `<span>Les ${t.lesson} · alleen lokaal</span>`;
+        return `<button type="button" class="${cls}" data-track-key="${t.key}" role="option" aria-selected="${active}" title="${esc(t.title)}">
+          <span class="track-num">${t.number}</span>
+          <span class="track-main"><span class="track-title">${esc(t.title)}</span><span class="track-meta">${meta}</span></span>
+        </button>`;
+      }
+      return `<button type="button" class="${cls}" data-track-key="${t.key}" role="option" aria-selected="${active}" title="${esc(t.title)}">
+        <span class="track-num">${t.badge}</span>
+        <span class="track-main"><span class="track-title">${esc(t.title)}</span><span class="track-meta"><span>Extra stuk</span></span></span>
+      </button>`;
+    }
+
+    function renderList() {
+      const { hls, extras } = getFilteredSections();
+      let html = '';
+      const total = hls.length + extras.length;
+      if (hls.length) {
+        html += `<div class="list-label">Horen, lezen &amp; spelen 1 · ${hls.length}</div>` + hls.map(trackItemHtml).join('');
+      }
+      if (extras.length) {
+        html += `<div class="list-label">Extra stukken · ${extras.length}</div>` + extras.map(trackItemHtml).join('');
+      }
+      if (!total) {
+        html = '<div class="empty-list">Geen nummers gevonden.<br>Probeer een ander nummer, een andere titel of een ander filter.</div>';
+      }
+      els.trackList.innerHTML = html;
+      els.listCount.textContent = `${total} van ${ALL_TRACKS.length}`;
+    }
+
+    function scrollActiveIntoView() {
+      const activeEl = els.trackList.querySelector('.track-item.active');
+      if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    function updateActiveInList() {
+      els.trackList.querySelectorAll('.track-item').forEach((el) => {
+        const on = el.dataset.trackKey === state.trackKey;
+        el.classList.toggle('active', on);
+        el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    // ---------- Bronnen ----------
+    function buildSources(track) {
+      const arr = [];
+      if (track.type === 'hls') {
+        SOURCE_ORDER.forEach((k) => {
+          const s = track.sources[k];
+          if (!s) return;
+          const meta = DATA.sources[k];
+          arr.push({
+            id: k, type: 'youtube', videoId: s.videoId, label: meta.label, lang: meta.lang,
+            title: s.title, duration: s.duration || '', channel: meta.title,
+          });
+        });
+      } else {
+        track.groups.forEach((g) => g.items.forEach((it) => {
+          arr.push({
+            id: it.id, type: 'youtube', videoId: it.videoId, label: it.label, channel: it.channel,
+            duration: it.dur || '', note: it.note || '', group: g.title, title: it.label,
+          });
+        }));
+      }
+      arr.push({ id: 'local', type: 'local', label: 'Lokaal bestand', lang: 'MP3' });
+      return arr;
+    }
+
+    function selectTrack(key, opts = {}) {
+      const track = ALL_TRACKS.find((t) => t.key === key);
+      if (!track) return;
+      if (currentTrack && currentTrack.key === key && !opts.force) return;
+      const trackChanged = !!currentTrack && currentTrack.key !== key;
+      stopPlayback();
+      if (trackChanged) clearLocalFile();
+      state.trackKey = key;
+      currentTrack = track;
+      currentSources = buildSources(track);
+      const saved = state.sourceByTrack[key];
+      currentSource = currentSources.find((s) => s.id === saved) || currentSources[0];
+      state.sourceByTrack[key] = currentSource.id;
+      safeSave();
+      renderNow();
+      renderSourcePicker();
+      applySource(currentSource, false);
+      updateActiveInList();
+      if (!opts.noScroll) scrollActiveIntoView();
+      document.title = `${track.title} · TrompetTrainer`;
+    }
+
+    function selectSource(id) {
+      if (!currentSource || currentSource.id === id) return;
+      const src = currentSources.find((s) => s.id === id);
+      if (!src) return;
+      stopPlayback();
+      currentSource = src;
+      state.sourceByTrack[state.trackKey] = id;
+      safeSave();
+      renderSourcePicker();
+      applySource(src, false);
+    }
+
+    function renderNow() {
+      const t = currentTrack;
+      els.nowBadge.textContent = t.type === 'hls' ? t.number : t.badge;
+      els.nowBadge.classList.toggle('extra', t.type === 'extra');
+      els.nowTitle.textContent = t.title;
+      if (t.type === 'hls') {
+        els.nowKicker.textContent = `Les ${t.lesson} · Horen, lezen & spelen 1`;
+        els.nowSub.hidden = true;
+        els.nowSub.innerHTML = '';
+      } else {
+        els.nowKicker.textContent = t.kicker;
+        els.nowSub.hidden = false;
+        els.nowSub.innerHTML = `${esc(t.subtitle)} · <a href="${esc(t.productUrl)}" target="_blank" rel="noopener">${esc(t.linkLabel || 'productpagina')} ↗</a>`;
+      }
+    }
+
+    function renderSourcePicker() {
+      let html = '';
+      const local = currentSources.find((s) => s.type === 'local');
+      const localBtn = `<button type="button" class="source-tab local${local && currentSource.id === local.id ? ' active' : ''}" data-source-id="local"><span aria-hidden="true">🎵</span><span>${esc(local.label)}</span><span class="lang">${esc(local.lang)}</span></button>`;
+      if (currentTrack.type === 'hls') {
+        const tabs = currentSources.filter((s) => s.type === 'youtube').map((s) =>
+          `<button type="button" class="source-tab${s.id === currentSource.id ? ' active' : ''}" data-source-id="${esc(s.id)}" title="${esc(s.title)}"><span aria-hidden="true">▶</span><span>${esc(s.label)}</span><span class="lang">${esc(s.lang)}</span></button>`);
+        tabs.push(localBtn);
+        html = `<div class="source-tabs">${tabs.join('')}</div>`;
+        els.sourceLabel.textContent = 'Kies een bron';
+      } else {
+        const groups = currentTrack.groups.map((g) => {
+          const opts = g.items.map((it) => {
+            const active = it.id === currentSource.id;
+            const metaBits = [it.channel, it.dur, it.note].filter(Boolean).join(' · ');
+            return `<button type="button" class="source-option${active ? ' active' : ''}" data-source-id="${esc(it.id)}" title="${esc(it.label)}">
+              <span class="play-ico" aria-hidden="true">▶</span>
+              <span class="so-main"><span class="so-title">${esc(it.label)}</span><span class="so-meta">${esc(metaBits)}</span></span>
+            </button>`;
+          }).join('');
+          return `<div class="source-group-title">${esc(g.title)}</div>${opts}`;
+        }).join('');
+        html = `<div class="source-groups">${groups}</div><div class="source-tabs" style="margin-top:8px">${localBtn}</div>`;
+        els.sourceLabel.textContent = 'Kies een video of lokaal bestand';
+      }
+      let hint = '';
+      if (currentTrack.type === 'hls') {
+        const videoCount = currentSources.filter((s) => s.type === 'youtube').length;
+        if (!currentSources.some((s) => s.id === 'arno')) {
+          hint = videoCount === 0
+            ? 'Voor dit nummer is geen video beschikbaar. Kies een lokaal audiobestand of gebruik de officiële audio.'
+            : 'Arno Roesems (altsaxofoon) heeft voor dit nummer geen video.';
+        }
+      }
+      els.sourcePicker.innerHTML = html + (hint ? `<p class="source-hint">${esc(hint)}</p>` : '');
+    }
+
+    function renderSourceInfo() {
+      let html = '';
+      if (currentSource.type === 'youtube') {
+        if (currentTrack.type === 'hls') {
+          const meta = DATA.sources[currentSource.id];
+          const who = meta.instrument || meta.lang;
+          html = `<strong>${esc(meta.label)}</strong>${who ? ' · ' + esc(who) : ''} — video: “${esc(currentSource.title)}”${currentSource.duration ? ' · ' + esc(currentSource.duration) : ''}`;
+        } else {
+          html = `<strong>${esc(currentSource.channel || 'YouTube')}</strong> — ${esc(currentSource.label)}${currentSource.duration ? ' · ' + esc(currentSource.duration) : ''}${currentSource.note ? '<br>' + esc(currentSource.note) : ''}`;
+        }
+      } else {
+        const hasVideo = currentSources.some((s) => s.type === 'youtube');
+        if (currentTrack.type === 'hls' && !hasVideo) {
+          html = `Voor dit nummer (<strong>${esc(currentTrack.title)}</strong>) is geen video gevonden. Kies een lokaal audiobestand (bijv. je gedownloade MyLibrary-track) of gebruik de officiële audio.`;
+        } else {
+          html = 'Lokaal audiobestand — kies een mp3, m4a of wav van dit nummer. Het bestand blijft op dit apparaat en wordt niet geüpload.';
+        }
+      }
+      els.sourceInfo.innerHTML = html;
+    }
+
+    function applySource(src, wantsPlay) {
+      if (src.type === 'youtube') {
+        els.localPanel.hidden = true;
+        els.videoWrap.hidden = false;
+        els.ytLink.hidden = false;
+        els.ytLink.href = ytWatchUrl(src.videoId);
+        loadYouTube(src.videoId, wantsPlay);
+        renderSourceInfo();
+        applyRateToMedia();
+      } else {
+        pauseYouTube();
+        els.videoWrap.hidden = true;
+        els.localPanel.hidden = false;
+        els.ytLink.hidden = true;
+        renderLocalPanel();
+        renderSourceInfo();
+        applyRateToMedia();
+      }
+      updatePlayButton();
+      updateLoopButton();
+    }
+
+    // ---------- Afspelen ----------
+    function stopPlayback() {
+      pauseYouTube();
+      if (els.localAudio && localFileName) {
+        try { els.localAudio.pause(); } catch (e) { /* niets */ }
+      }
+      updatePlayButton();
+    }
+
+    function updatePlayButton() {
+      if (!currentSource) return;
+      let label = '▶ Afspelen';
+      if (currentSource.type === 'local') {
+        if (!localFileName) label = '🎵 Kies audiobestand…';
+        else label = !els.localAudio.paused && !els.localAudio.ended ? '⏸ Pauze' : '▶ Afspelen';
+      } else {
+        if (IS_FILE || ytFailed) { label = '▶ Open op YouTube ↗'; }
+        else {
+          let playing = false;
+          try {
+            playing = !!(ytPlayer && ytReady && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1);
+          } catch (e) { playing = false; }
+          label = playing ? '⏸ Pauze' : '▶ Afspelen';
+        }
+      }
+      els.playBtn.textContent = label;
+    }
+
+    function openCurrentOnYouTube() {
+      const id = currentSource && currentSource.videoId;
+      if (id) window.open(ytWatchUrl(id), '_blank', 'noopener');
+    }
+
+    function togglePlay() {
+      if (!currentSource) return;
+      if (currentSource.type === 'local') {
+        if (!localFileName) { els.localFile.click(); return; }
+        if (els.localAudio.paused || els.localAudio.ended) els.localAudio.play().catch(() => {});
+        else els.localAudio.pause();
+      } else {
+        if (IS_FILE || ytFailed) { openCurrentOnYouTube(); return; }
+        if (!ytPlayer || !ytReady || !ytApiReady) { loadYouTube(currentSource.videoId, true); return; }
+        let st = -1;
+        try { st = ytPlayer.getPlayerState(); } catch (e) { st = -1; }
+        if (st === 1 || st === 3) {
+          ytWantsPlay = false;
+          try { ytPlayer.pauseVideo(); } catch (e) { /* niets */ }
+        } else {
+          loadYouTube(currentSource.videoId, true);
+        }
+      }
+    }
+
+    function restartPlayback() {
+      if (!currentSource) return;
+      if (currentSource.type === 'local') {
+        if (!localFileName) { els.localFile.click(); return; }
+        try { els.localAudio.currentTime = 0; } catch (e) { /* niets */ }
+        els.localAudio.play().catch(() => {});
+      } else {
+        if (IS_FILE || ytFailed) { openCurrentOnYouTube(); return; }
+        if (!ytPlayer || !ytReady) { loadYouTube(currentSource.videoId, true); return; }
+        try { ytPlayer.seekTo(0, true); ytPlayer.playVideo(); } catch (e) { /* niets */ }
+        scheduleRateApply();
+      }
+    }
+
+    function toggleLoop() {
+      state.loop = !state.loop;
+      safeSave();
+      updateLoopButton();
+      if (els.localAudio) els.localAudio.loop = state.loop;
+    }
+
+    function updateLoopButton() {
+      els.loopBtn.setAttribute('aria-pressed', state.loop ? 'true' : 'false');
+      els.loopBtn.textContent = state.loop ? '🔁 Herhalen: aan' : '🔁 Herhalen: uit';
+    }
+
+    // ---------- Tempo ----------
+    function setRate(r) {
+      r = clamp(Math.round(r / RATE_STEP) * RATE_STEP, RATE_MIN, RATE_MAX);
+      r = Math.round(r * 100) / 100;
+      if (Math.abs(r - state.rate) < 0.0001) { updateRateUI(); return; }
+      state.rate = r;
+      safeSave();
+      updateRateUI();
+      applyRateToMedia();
+    }
+
+    function updateRateUI() {
+      els.rateVal.textContent = fmtRate(state.rate);
+      els.rateSub.textContent = `${Math.round(state.rate * 100)}% van normaal tempo`;
+      els.rateSlider.value = String(state.rate);
+      const pct = ((state.rate - RATE_MIN) / (RATE_MAX - RATE_MIN)) * 100;
+      els.rateSlider.style.setProperty('--fill', pct + '%');
+      els.ratePresets.querySelectorAll('.preset').forEach((b) => {
+        b.classList.toggle('active', Math.abs(Number(b.dataset.rate) - state.rate) < 0.001);
+      });
+    }
+
+    function applyRateToMedia() {
+      if (localFileName) {
+        try { els.localAudio.playbackRate = state.rate; } catch (e) { /* niets */ }
+      }
+      if (currentSource && currentSource.type === 'youtube' && ytPlayer && ytReady) {
+        let avail = [0.5, 0.75, 1, 1.25, 1.5];
+        try {
+          const a = ytPlayer.getAvailablePlaybackRates();
+          if (Array.isArray(a) && a.length) avail = a;
+        } catch (e) { /* niets */ }
+        let best = avail[0];
+        avail.forEach((x) => { if (Math.abs(x - state.rate) < Math.abs(best - state.rate)) best = x; });
+        try { ytPlayer.setPlaybackRate(best); } catch (e) { /* niets */ }
+        updateSnapNote(best, avail);
+      } else {
+        updateSnapNote(null);
+      }
+    }
+
+    function updateSnapNote(applied, avail) {
+      if (applied == null || Math.abs(applied - state.rate) < 0.001) {
+        els.snapNote.hidden = true;
+        els.snapNote.textContent = '';
+        return;
+      }
+      els.snapNote.hidden = false;
+      els.snapNote.textContent = `YouTube ondersteunt hier ${avail.map(fmtShort).join(' · ')}; dichtstbijzijnde stand is ${fmtShort(applied)}.`;
+    }
+
+    // ---------- MyLibrary-hulp (opent alleen de officiële site; host zelf geen audio) ----------
+    const MYLIB_KEY = 'trompetTrainer.mylibCode';
+    const MYLIB_URL = 'https://www.halleonard.com/mylibrary';
+    function formatMylibCode(raw) {
+      const digits = String(raw || '').replace(/\D/g, '').slice(0, 16);
+      return digits.replace(/(\d{4})(?=\d)/g, '$1-');
+    }
+    async function copyPlainText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* fallback */ }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+    function initMylib() {
+      try { els.mylibCode.value = localStorage.getItem(MYLIB_KEY) || ''; } catch (e) { /* niets */ }
+      els.mylibCode.addEventListener('input', () => {
+        const formatted = formatMylibCode(els.mylibCode.value);
+        if (els.mylibCode.value !== formatted) els.mylibCode.value = formatted;
+        try { localStorage.setItem(MYLIB_KEY, formatted); } catch (e) { /* niets */ }
+        els.mylibStatus.textContent = '';
+      });
+      els.mylibOpen.addEventListener('click', async () => {
+        const code = els.mylibCode.value.trim();
+        window.open(MYLIB_URL, '_blank', 'noopener');
+        if (!code) {
+          els.mylibStatus.textContent = 'MyLibrary geopend. Plak of typ daar je code uit het boek.';
+          return;
+        }
+        const copied = await copyPlainText(code);
+        els.mylibStatus.textContent = copied
+          ? 'MyLibrary geopend en je code gekopieerd — plak hem daar (Ctrl+V / lang indrukken → Plakken).'
+          : 'MyLibrary geopend. Kopiëren lukte niet automatisch; typ of kopieer je code handmatig.';
+        if (!copied) {
+          try { els.mylibCode.focus(); els.mylibCode.select(); } catch (e) { /* niets */ }
+        }
+      });
+    }
+
+    // ---------- Navigatie ----------
+    function stepTrack(dir) {
+      const { hls, extras } = getFilteredSections();
+      const visible = [...hls, ...extras].map((t) => t.key);
+      if (!visible.length) return;
+      let idx = visible.indexOf(state.trackKey);
+      if (idx === -1) idx = dir > 0 ? -1 : 0;
+      selectTrack(visible[(idx + dir + visible.length) % visible.length]);
+    }
+
+    // ---------- Init ----------
+    function init() {
+      // Les-filter
+      initLessonFilter();
+      loadState();
+      els.lessonFilter.value = 'all';
+      if (IS_FILE && els.fileNotice) els.fileNotice.hidden = false;
+
+      // Tempo presets
+      els.ratePresets.innerHTML = PRESETS.map((r) => `<button type="button" class="preset" data-rate="${r}">${fmtShort(r)}</button>`).join('');
+
+      // Events: lijst
+      els.searchInput.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderList();
+        if (!state.query.trim()) scrollActiveIntoView();
+      });
+      els.lessonFilter.addEventListener('change', (e) => {
+        state.lessonFilter = e.target.value;
+        renderList();
+        const activeEl = els.trackList.querySelector('.track-item.active');
+        if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        else els.trackList.scrollTop = 0;
+      });
+      els.trackList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-track-key]');
+        if (btn) selectTrack(btn.dataset.trackKey);
+      });
+
+      // Events: bronnen
+      els.sourcePicker.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-source-id]');
+        if (btn) selectSource(btn.dataset.sourceId);
+      });
+
+      // Events: speler
+      els.playBtn.addEventListener('click', togglePlay);
+      els.restartBtn.addEventListener('click', restartPlayback);
+      els.loopBtn.addEventListener('click', toggleLoop);
+
+      // Events: tempo
+      els.rateSlider.addEventListener('input', (e) => setRate(parseFloat(e.target.value)));
+      els.ratePresets.addEventListener('click', (e) => {
+        const btn = e.target.closest('.preset');
+        if (btn) setRate(Number(btn.dataset.rate));
+      });
+
+      // Events: lokaal bestand
+      els.localFile.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleLocalFile(file);
+        e.target.value = '';
+      });
+      els.clearLocalBtn.addEventListener('click', clearLocalFile);
+      els.dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          els.localFile.click();
+        }
+      });
+      ['dragenter', 'dragover'].forEach((ev) => els.dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        els.dropzone.classList.add('drag');
+      }));
+      ['dragleave', 'drop'].forEach((ev) => els.dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        els.dropzone.classList.remove('drag');
+      }));
+      els.dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) handleLocalFile(file);
+      });
+
+      // MyLibrary-hulp (in het lokale-bestandpaneel)
+      initMylib();
+
+      // Audio-events
+      ['play', 'pause', 'ended', 'loadedmetadata'].forEach((ev) => {
+        els.localAudio.addEventListener(ev, () => {
+          if (ev === 'loadedmetadata') {
+            try { els.localAudio.playbackRate = state.rate; } catch (e) { /* niets */ }
+          }
+          updatePlayButton();
+        });
+      });
+
+      // Sneltoetsen
+      document.addEventListener('keydown', (e) => {
+        const t = e.target;
+        const isField = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+        if (isField) {
+          if (e.key === 'Escape') t.blur();
+          if (t === els.searchInput && e.key === 'Enter') {
+            const first = els.trackList.querySelector('.track-item');
+            if (first && first.dataset.trackKey !== state.trackKey) selectTrack(first.dataset.trackKey);
+          }
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.code === 'Space') { e.preventDefault(); togglePlay(); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepTrack(1); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepTrack(-1); return; }
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); setRate(state.rate + RATE_STEP); return; }
+        if (e.key === '-' || e.key === '_') { e.preventDefault(); setRate(state.rate - RATE_STEP); return; }
+        if (e.key === '/') { e.preventDefault(); els.searchInput.focus(); els.searchInput.select(); return; }
+      });
+
+      // Start
+      renderList();
+      updateRateUI();
+      updateLoopButton();
+      renderLocalPanel();
+      selectTrack(state.trackKey, { force: true });
+    }
+
+    init();
+  })();
+  </script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app-common.js?v=20261226a"></script>
+</body>
+</html>

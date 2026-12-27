@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trompet Grepen Trainer</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body { margin: 0; background-color: #0f172a; } /* Voorkomt witte flits */
+        /* Custom scrollbar voor een nette look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 overflow-x-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useRef } = React;
+
+        // --- Inline Iconen ---
+        const Music = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>;
+        const Timer = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="10" y1="2" x2="14" y2="2"/><line x1="12" y1="14" x2="15" y2="11"/><circle cx="12" cy="14" r="8"/></svg>;
+        const Play = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
+        const CheckCircle2 = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>;
+        const XCircle = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>;
+        const RotateCcw = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>;
+        const AlertCircle = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>;
+        const Settings2 = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>;
+        const FastForward = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>;
+        const Maximize = ({ size = 24, className = "" }) => <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>;
+
+        const CHROMATIC_SCALE = [
+            { name: "F#3 / Ges3", desc: "Laag onder de balk", valves: [true, true, true], pos: -10, acc: '#' },
+            { name: "G3", desc: "Onder de balk", valves: [true, false, true], pos: -9, acc: '' },
+            { name: "G#3 / As3", desc: "Onder de balk", valves: [false, true, true], pos: -9, acc: '#' },
+            { name: "A3", desc: "Onder de balk", valves: [true, true, false], pos: -8, acc: '' },
+            { name: "A#3 / Bes3", desc: "Onder de balk", valves: [true, false, false], pos: -8, acc: '#' },
+            { name: "B3", desc: "Onder de balk", valves: [false, true, false], pos: -7, acc: '' },
+            { name: "C4", desc: "Lage C (hulplijn onder balk)", valves: [false, false, false], pos: -6, acc: '' },
+            { name: "C#4 / Des4", desc: "Onder in de balk", valves: [true, true, true], pos: -6, acc: '#' },
+            { name: "D4", desc: "Onder in de balk", valves: [true, false, true], pos: -5, acc: '' },
+            { name: "D#4 / Es4", desc: "Onder in de balk", valves: [false, true, true], pos: -5, acc: '#' },
+            { name: "E4", desc: "Onder in de balk", valves: [true, true, false], pos: -4, acc: '' },
+            { name: "F4", desc: "In de balk", valves: [true, false, false], pos: -3, acc: '' },
+            { name: "F#4 / Ges4", desc: "In de balk", valves: [false, true, false], pos: -3, acc: '#' },
+            { name: "G4", desc: "In de balk (2e lijn)", valves: [false, false, false], pos: -2, acc: '' },
+            { name: "G#4 / As4", desc: "In de balk", valves: [false, true, true], pos: -2, acc: '#' },
+            { name: "A4", desc: "In de balk", valves: [true, true, false], pos: -1, acc: '' },
+            { name: "A#4 / Bes4", desc: "In de balk", valves: [true, false, false], pos: -1, acc: '#' },
+            { name: "B4", desc: "In de balk", valves: [false, true, false], pos: 0, acc: '' },
+            { name: "C5", desc: "Midden C (In de balk)", valves: [false, false, false], pos: 1, acc: '' },
+            { name: "C#5 / Des5", desc: "Boven in de balk", valves: [true, true, false], pos: 1, acc: '#' },
+            { name: "D5", desc: "Boven in de balk", valves: [true, false, false], pos: 2, acc: '' },
+            { name: "D#5 / Es5", desc: "Boven in de balk", valves: [false, true, false], pos: 2, acc: '#' },
+            { name: "E5", desc: "Boven de balk", valves: [false, false, false], pos: 3, acc: '' },
+            { name: "F5", desc: "Boven de balk", valves: [true, false, false], pos: 4, acc: '' },
+            { name: "F#5 / Ges5", desc: "Boven de balk", valves: [false, true, false], pos: 4, acc: '#' },
+            { name: "G5", desc: "Hoge G (boven de balk)", valves: [false, false, false], pos: 5, acc: '' }
+        ];
+
+        const formatKeyLabel = (code) => {
+            if (!code) return '—';
+            if (code.startsWith('Key')) return code.slice(3);
+            if (code.startsWith('Digit')) return code.slice(5);
+            if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;
+            return code;
+        };
+
+        const getKeyboardCode = (event) => {
+            if (event.code) return event.code;
+            if (/^[a-z]$/i.test(event.key)) return `Key${event.key.toUpperCase()}`;
+            if (/^[0-9]$/.test(event.key)) return `Digit${event.key}`;
+            if (event.key === ' ') return 'Space';
+            return event.key;
+        };
+
+        const DEFAULT_VALVE_KEYS = ['Numpad1', 'Numpad2', 'Numpad3'];
+        const MAJOR_SCALE_INTERVALS = [0, 2, 4, 5, 7, 9, 11];
+
+        const StaffDisplay = ({ note }) => {
+            const y = 90 - (note.pos * 10);
+            return (
+                <div className="w-full flex justify-center mb-4">
+                <svg viewBox="0 0 140 180" className="h-48 w-full max-w-[300px]">
+                    {[50, 70, 90, 110, 130].map(lineY => (
+                    <line key={lineY} x1="5" y1={lineY} x2="135" y2={lineY} stroke="#64748b" strokeWidth="2" />
+                    ))}
+                    <text x="6" y="115" fontSize="56" fill="#94a3b8" fontFamily="serif">𝄞</text>
+
+                    {note.pos <= -6 && <line x1="55" y1="150" x2="95" y2="150" stroke="#94a3b8" strokeWidth="2.5" />}
+                    {note.pos <= -8 && <line x1="55" y1="170" x2="95" y2="170" stroke="#94a3b8" strokeWidth="2.5" />}
+                    {note.pos <= -10 && <line x1="55" y1="190" x2="95" y2="190" stroke="#94a3b8" strokeWidth="2.5" />}
+                    {note.pos >= 6 && <line x1="55" y1="30" x2="95" y2="30" stroke="#94a3b8" strokeWidth="2.5" />}
+
+                    {note.acc && <text x="32" y={y + 8} fontSize="28" fill="#facc15" fontWeight="bold">♯</text>}
+                    <ellipse cx="72" cy={y} rx="16" ry="11" fill="#facc15" transform={`rotate(-15 72 ${y})`} />
+                </svg>
+                </div>
+            );
+        };
+
+        const ScrollingStaff = ({ isActive, isPaused, errorInfo, tempoBpm, sequenceMode, windowSize, rangeStart, rangeEnd, onGameOver, onMistake, onResolveMistake, onManualPause, onManualResume, actionTrigger, spaceTrigger, activeValvesRef, actionValvesRef }) => {
+            const containerRef = useRef(null);
+            const gameState = useRef({
+                notes: [],
+                offset: 0,
+                score: 0,
+                hits: 0,
+                misses: 0,
+                errors: 0,
+                restsPassed: 0,
+                isFinished: false
+            });
+            const [renderTick, setRenderTick] = useState(0);
+            const lastActionTriggerRef = useRef(actionTrigger);
+            const lastSpaceTriggerRef = useRef(spaceTrigger);
+
+            // Constanten voor de layout
+            const VIEW_WIDTH = 1200;
+            const TARGET_X = VIEW_WIDTH / 2; // Midden van het scherm
+            const START_X = VIEW_WIDTH; 
+            const BEATS_PER_MEASURE = 4;
+            const NOTE_SPACING = 120; // Afstand tussen tellen binnen een maat
+            const MEASURE_WIDTH = NOTE_SPACING * BEATS_PER_MEASURE; // 480px per maat
+            const TOTAL_NOTES = 100; // 25 maten van 4 tellen
+            const scoreMultiplier = Math.max(1, Math.round((tempoBpm - 20) / 20));
+
+            // Initialiseer de speelronde met 4/4 maten (elke maat 4 tellen, evt. pauzes)
+            useEffect(() => {
+                if (isActive) {
+                    const minIdx = Math.min(rangeStart, rangeEnd);
+                    const maxIdx = Math.max(rangeStart, rangeEnd);
+                    const availableNotes = CHROMATIC_SCALE.slice(minIdx, maxIdx + 1);
+                    const scaleNotes = sequenceMode === 'major'
+                        ? availableNotes.filter((note, index) => MAJOR_SCALE_INTERVALS.includes(index % 12))
+                        : availableNotes;
+                    const upAndDownNotes = scaleNotes.length > 1
+                        ? [...scaleNotes, ...scaleNotes.slice(1, -1).reverse()]
+                        : scaleNotes;
+
+                    const generatedNotes = [];
+                    for (let i = 0; i < TOTAL_NOTES; i++) {
+                        if (sequenceMode !== 'random') {
+                            const noteData = upAndDownNotes[i % upAndDownNotes.length];
+                            generatedNotes.push({
+                                id: i,
+                                data: { ...noteData, isRest: false },
+                                status: 'pending',
+                                hitTime: null
+                            });
+                            continue;
+                        }
+
+                        const beatInMeasure = i % BEATS_PER_MEASURE;
+                        // Eerste tel van de maat nooit een rust (voorkomt lege maat); overige tellen 20% kans op rust
+                        const isRest = beatInMeasure !== 0 && Math.random() < 0.2;
+
+                        if (isRest) {
+                            generatedNotes.push({
+                                id: i,
+                                data: { isRest: true },
+                                status: 'pending',
+                                hitTime: null
+                            });
+                        } else {
+                            let noteData;
+                            do {
+                                noteData = availableNotes[Math.floor(Math.random() * availableNotes.length)];
+                            } while (i > 0 && !generatedNotes[i-1].data.isRest && generatedNotes[i-1].data.name === noteData.name && availableNotes.length > 1);
+                            generatedNotes.push({
+                                id: i,
+                                data: { ...noteData, isRest: false },
+                                status: 'pending',
+                                hitTime: null
+                            });
+                        }
+                    }
+
+                    gameState.current = {
+                        notes: generatedNotes,
+                        offset: 0,
+                        score: 0,
+                        hits: 0,
+                        misses: 0,
+                        errors: 0,
+                        restsPassed: 0,
+                        isFinished: false
+                    };
+                    setRenderTick(t => t + 1);
+                }
+            }, [isActive, rangeStart, rangeEnd, sequenceMode]);
+
+            // De Game Loop (60 FPS)
+            useEffect(() => {
+                if (!isActive || isPaused || gameState.current.isFinished) return;
+
+                let frameId;
+                let lastTime = performance.now();
+
+                const loop = (time) => {
+                    const dt = time - lastTime;
+                    lastTime = time;
+
+                    // Iedere noot staat één tel uit elkaar; reken BPM om naar pixels per seconde.
+                    const speedPxPerSec = (tempoBpm / 60) * NOTE_SPACING;
+                    gameState.current.offset += (speedPxPerSec * dt) / 1000;
+
+                    const currentOffset = gameState.current.offset;
+                    let stateChanged = false;
+                    let missPauseTriggered = false;
+
+                    // Controleer op gemiste noten/rusten die het venster passeren
+                    gameState.current.notes.forEach((note, index) => {
+                        if (note.status === 'pending' && !missPauseTriggered) {
+                            const xPos = START_X + (index * NOTE_SPACING) - currentOffset;
+                            // Als de noot/rust voorbij het venster is
+                            if (xPos < TARGET_X - (windowSize / 2) - 20) {
+                                if (note.data.isRest) {
+                                    note.status = 'completed';
+                                    gameState.current.restsPassed += 1;
+                                } else if (note.data.valves.every(v => !v)) {
+                                    if (activeValvesRef.current.every(v => !v)) {
+                                        // Geen ventielen nodig: niets indrukken telt als raak.
+                                        note.status = 'hit';
+                                        note.hitTime = Date.now();
+                                        gameState.current.hits += 1;
+                                        gameState.current.score += 10 * scoreMultiplier;
+                                    } else {
+                                        note.status = 'wrong';
+                                        note.hitTime = Date.now();
+                                        gameState.current.errors += 1;
+                                        gameState.current.score = Math.max(0, gameState.current.score - 10);
+                                        onMistake({
+                                            noteId: note.id,
+                                            noteName: note.data.name,
+                                            valves: note.data.valves,
+                                            isRest: false
+                                        });
+                                        missPauseTriggered = true;
+                                    }
+                                } else {
+                                    note.status = 'missed';
+                                    gameState.current.misses += 1;
+                                    gameState.current.score = Math.max(0, gameState.current.score - 5);
+                                    onMistake({
+                                        noteId: note.id,
+                                        noteName: note.data.name,
+                                        valves: note.data.valves,
+                                        isRest: false,
+                                        isMissed: true
+                                    });
+                                    missPauseTriggered = true;
+                                }
+                                stateChanged = true;
+                            }
+                        }
+                    });
+
+                    // Check of het spel klaar is
+                    const lastNoteX = START_X + ((TOTAL_NOTES - 1) * NOTE_SPACING) - currentOffset;
+                    if (lastNoteX < -100) {
+                        gameState.current.isFinished = true;
+                        onGameOver({ ...gameState.current });
+                        return;
+                    }
+
+                    // Forceer React render (gebruik modulo om niet elke kleine sub-pixel een render te forceren, hoewel op moderne systemen 60fps React renders van simpele SVG's prima gaat)
+                    setRenderTick(t => t + 1);
+                    frameId = requestAnimationFrame(loop);
+                };
+
+                frameId = requestAnimationFrame(loop);
+                return () => cancelAnimationFrame(frameId);
+            }, [isActive, isPaused, tempoBpm, windowSize, onGameOver, onMistake]);
+
+            // Verwerk een ventielactie tijdens het spelen of herstel na een fout
+            useEffect(() => {
+                if (!isActive || actionTrigger === 0 || actionTrigger === lastActionTriggerRef.current || gameState.current.isFinished) return;
+                lastActionTriggerRef.current = actionTrigger;
+
+                const WINDOW_HALF = windowSize / 2;
+                const currentOffset = gameState.current.offset;
+
+                if (isPaused) {
+                    if (!errorInfo) return;
+                    const isCorrect = actionValvesRef.current.every((v, i) => v === errorInfo.valves[i]);
+                    if (!isCorrect) return;
+
+                    const erroredNote = gameState.current.notes.find(note => note.id === errorInfo.noteId);
+                    if (erroredNote && erroredNote.status === 'wrong' && !erroredNote.data.isRest) {
+                        erroredNote.status = 'hit';
+                        erroredNote.hitTime = Date.now();
+                        gameState.current.hits += 1;
+                        gameState.current.score += 10 * scoreMultiplier;
+                    }
+                    onResolveMistake();
+                    setRenderTick(t => t + 1);
+                    return;
+                }
+
+                // Zoek de eerste 'pending' noot die in het doelvenster valt
+                const targetNote = gameState.current.notes.find((note, index) => {
+                    if (note.status !== 'pending') return false;
+                    const xPos = START_X + (index * NOTE_SPACING) - currentOffset;
+                    return xPos >= TARGET_X - WINDOW_HALF && xPos <= TARGET_X + WINDOW_HALF;
+                });
+
+                if (targetNote) {
+                    const userValves = actionValvesRef.current;
+                    // Een rust indrukken is altijd fout.
+                    if (targetNote.data.isRest) {
+                        targetNote.status = 'wrong';
+                        targetNote.hitTime = Date.now();
+                        gameState.current.errors += 1;
+                        gameState.current.score = Math.max(0, gameState.current.score - 10);
+                        onMistake({
+                            noteId: targetNote.id,
+                            noteName: 'Rust',
+                            valves: [false, false, false],
+                            isRest: true
+                        });
+                    } else {
+                        const isCorrect = userValves.every((v, i) => v === targetNote.data.valves[i]);
+                        
+                        if (isCorrect) {
+                            targetNote.status = 'hit';
+                            targetNote.hitTime = Date.now();
+                            gameState.current.hits += 1;
+                            gameState.current.score += 10 * scoreMultiplier; // Basispunten met tempovermenigvuldiger
+                        } else {
+                            targetNote.status = 'wrong';
+                            targetNote.hitTime = Date.now();
+                            gameState.current.errors += 1;
+                            gameState.current.score = Math.max(0, gameState.current.score - 10); // 10 strafpunten
+                            onMistake({
+                                noteId: targetNote.id,
+                                noteName: targetNote.data.name,
+                                valves: targetNote.data.valves,
+                                isRest: false
+                            });
+                        }
+                    }
+                } else {
+                    // Ventiel ingedrukt maar geen noot in het venster.
+                    gameState.current.score = Math.max(0, gameState.current.score - 2);
+                }
+                setRenderTick(t => t + 1);
+            }, [actionTrigger, isActive, isPaused, errorInfo, windowSize, scoreMultiplier, onMistake, onResolveMistake]); // Alleen afvuren als actionTrigger verandert
+
+            // Spatie pauzeert/hervat; bij een fout met 0-0-0 bevestigt Spatie de correctie.
+            useEffect(() => {
+                if (!isActive || spaceTrigger === 0 || spaceTrigger === lastSpaceTriggerRef.current || gameState.current.isFinished) return;
+                lastSpaceTriggerRef.current = spaceTrigger;
+
+                if (isPaused) {
+                    if (errorInfo) {
+                        const expectsNoValves = errorInfo.valves.every(v => !v);
+                        if (!expectsNoValves || !activeValvesRef.current.every(v => !v)) return;
+
+                        const erroredNote = gameState.current.notes.find(note => note.id === errorInfo.noteId);
+                        if (erroredNote && erroredNote.status === 'wrong' && !erroredNote.data.isRest) {
+                            erroredNote.status = 'hit';
+                            erroredNote.hitTime = Date.now();
+                            gameState.current.hits += 1;
+                            gameState.current.score += 10 * scoreMultiplier;
+                        } else if (erroredNote && erroredNote.data.isRest) {
+                            erroredNote.status = 'completed';
+                            gameState.current.restsPassed += 1;
+                        }
+                        onResolveMistake();
+                        setRenderTick(t => t + 1);
+                    } else {
+                        onManualResume();
+                    }
+                    return;
+                }
+
+                const WINDOW_HALF = windowSize / 2;
+                const currentOffset = gameState.current.offset;
+                const targetNote = gameState.current.notes.find((note, index) => {
+                    if (note.status !== 'pending') return false;
+                    const xPos = START_X + (index * NOTE_SPACING) - currentOffset;
+                    return xPos >= TARGET_X - WINDOW_HALF && xPos <= TARGET_X + WINDOW_HALF;
+                });
+
+                // In het spel pauzeert Spatie altijd; no-ventielnoten worden automatisch als raak geteld.
+                onManualPause();
+            }, [spaceTrigger, isActive, isPaused, errorInfo, activeValvesRef, scoreMultiplier, onManualPause, onManualResume, onResolveMistake]);
+
+            // Reken variabelen uit voor render
+            const state = gameState.current;
+            const barlineOffset = state.offset % MEASURE_WIDTH; // Maatstrepen per maat
+
+            return (
+                <div className="w-full flex flex-col gap-4">
+                    <div className="flex flex-wrap justify-between items-center gap-x-5 gap-y-2 bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-lg">
+                        <div className="text-slate-300 font-bold">Score: <span className="text-yellow-400 text-2xl">{Math.floor(state.score)}</span></div>
+                        <div className="text-yellow-400 font-bold">Tempo: {tempoBpm} BPM</div>
+                        <div className="text-slate-300 font-bold">
+                            Reeks: {sequenceMode === 'major' ? 'Majeur op/neer' : sequenceMode === 'chromatic' ? 'Chromatisch op/neer' : 'Willekeurig'}
+                        </div>
+                        <div className="flex gap-4 text-sm font-medium">
+                            <span className="text-green-400">Raak: {state.hits}</span>
+                            <span className="text-red-400">Fout: {state.errors}</span>
+                            <span className="text-slate-500">Gemist: {state.misses}</span>
+                        </div>
+                        <div className="text-slate-400 font-bold">
+                            Noot {Math.min(TOTAL_NOTES, state.hits + state.errors + state.misses + state.restsPassed + 1)} / {TOTAL_NOTES}
+                        </div>
+                    </div>
+
+                    <div className="w-full overflow-hidden bg-slate-800/80 rounded-2xl border border-slate-600 relative shadow-2xl h-[220px] flex items-center" ref={containerRef}>
+                        <svg viewBox="0 0 1200 150" className="w-full h-full min-h-[150px]">
+                            {/* Achtergrond lijnen (Notenbalk) */}
+                            {[40, 55, 70, 85, 100].map(lineY => (
+                                <line key={`line-${lineY}`} x1="0" y1={lineY} x2="1200" y2={lineY} stroke="#475569" strokeWidth="2" />
+                            ))}
+
+                            {/* Bewegende Maatstrepen */}
+                            {[0, 1, 2, 3, 4, 5].map(i => {
+                                const bx = (i * MEASURE_WIDTH) - barlineOffset;
+                                return bx > 0 && bx < 1200 ? (
+                                    <line key={`bar-${i}`} x1={bx} y1="40" x2={bx} y2="100" stroke="#334155" strokeWidth="3" />
+                                ) : null;
+                            })}
+
+                            {/* Doelvenster (Target Window) */}
+                            <rect 
+                                x={TARGET_X - (windowSize / 2)} 
+                                y="20" 
+                                width={windowSize} 
+                                height="110" 
+                                fill="rgba(250, 204, 21, 0.05)" 
+                                stroke="#eab308" 
+                                strokeWidth="3" 
+                                strokeDasharray="6 6"
+                                rx="8" 
+                            />
+                            
+                            {/* Statische G-Sleutel (Links) */}
+                            <rect x="0" y="15" width="100" height="120" fill="url(#fadeRight)" />
+                            <text x="22" y="92" fontSize="52" fill="#94a3b8" fontFamily="serif" className="drop-shadow-lg">𝄞</text>
+
+                            {/* Noten en Rusten Renderen */}
+                            {state.notes.map((note, index) => {
+                                const xPos = START_X + (index * NOTE_SPACING) - state.offset;
+                                
+                                if (xPos < -100 || xPos > 1300) return null;
+
+                                const yPos = 70 - (note.data.isRest ? 0 : note.data.pos * 7.5);
+                                let color = "#facc15";
+                                let scale = 1;
+                                let opacity = 1;
+
+                                if (note.status === 'hit') {
+                                    color = "#22c55e";
+                                    const timeSinceHit = Date.now() - (note.hitTime || Date.now());
+                                    if (timeSinceHit < 200) scale = 1.3;
+                                    else opacity = 0.5;
+                                } else if (note.status === 'wrong') {
+                                    color = "#ef4444";
+                                } else if (note.status === 'missed') {
+                                    color = "#64748b";
+                                    opacity = 0.4;
+                                } else if (note.status === 'completed') {
+                                    color = "#64748b";
+                                    opacity = 0.3;
+                                }
+
+                                if (note.data.isRest) {
+                                    const restColor = color === "#facc15" ? "#94a3b8" : color;
+                                    return (
+                                        <g key={note.id} transform={`translate(${xPos}, 0)`} style={{ opacity, transition: 'opacity 0.3s' }}>
+                                            <text x="0" y="85" fontSize="30" fill={restColor} textAnchor="middle" fontFamily="serif" fontWeight="bold">𝄽</text>
+                                        </g>
+                                    );
+                                }
+
+                                return (
+                                    <g key={note.id} transform={`translate(${xPos}, 0)`} style={{ opacity, transition: 'opacity 0.3s' }}>
+                                        {note.data.pos <= -6 && <line x1="-18" y1="115" x2="18" y2="115" stroke="#94a3b8" strokeWidth="2.5" />}
+                                        {note.data.pos <= -8 && <line x1="-18" y1="130" x2="18" y2="130" stroke="#94a3b8" strokeWidth="2.5" />}
+                                        {note.data.pos <= -10 && <line x1="-18" y1="145" x2="18" y2="145" stroke="#94a3b8" strokeWidth="2.5" />}
+                                        {note.data.pos >= 6 && <line x1="-18" y1="25" x2="18" y2="25" stroke="#94a3b8" strokeWidth="2.5" />}
+                                        
+                                        {note.data.acc && <text x="-28" y={yPos + 6} fontSize="24" fill={color} fontWeight="bold">♯</text>}
+                                        
+                                        <ellipse 
+                                            cx="0" cy={yPos} 
+                                            rx={12 * scale} ry={8 * scale} 
+                                            fill={color} 
+                                            transform={`rotate(-15 0 ${yPos})`}
+                                            style={{ transition: 'all 0.1s' }}
+                                        />
+                                        
+                                        <text x="0" y="140" fontSize="13" fill="#64748b" textAnchor="middle" fontWeight="medium">{note.data.name.split(' ')[0]}</text>
+                                    </g>
+                                );
+                            })}
+                            
+                            {/* Gradients voor nette fade aan de randen */}
+                            <defs>
+                                <linearGradient id="fadeRight" x1="0" y1="0" x2="1" y2="0">
+                                    <stop offset="0%" stopColor="#1e293b" stopOpacity="1" />
+                                    <stop offset="70%" stopColor="#1e293b" stopOpacity="0.8" />
+                                    <stop offset="100%" stopColor="#1e293b" stopOpacity="0" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+            );
+        };
+
+        function App() {
+            // State: practice, sprint, results, scrolling_setup, scrolling, scrolling_results
+            const [mode, setMode] = useState('practice'); 
+            const [currentNote, setCurrentNote] = useState(CHROMATIC_SCALE[6]); 
+            const [valves, setValves] = useState([false, false, false]);
+            const [feedback, setFeedback] = useState(null); 
+            
+            // Range State
+            const [rangeStart, setRangeStart] = useState(6);
+            const [rangeEnd, setRangeEnd] = useState(17);
+
+            // Sprint State
+            const [isActive, setIsActive] = useState(false);
+            const [timeLeft, setTimeLeft] = useState(60);
+            const [score, setScore] = useState(0);
+            
+            // Haal highscores uit localStorage als ze er zijn
+            const [highScore, setHighScore] = useState(() => Number(localStorage.getItem('sprintHighScore')) || 0);
+            const [scrollingHighScore, setScrollingHighScore] = useState(() => Number(localStorage.getItem('scrollingHighScore')) || 0);
+
+            // Lichtkrant (Scrolling) Settings
+            const [tempoBpm, setTempoBpm] = useState(60);
+            const [sequenceMode, setSequenceMode] = useState('random');
+            const [windowSize, setWindowSize] = useState(100); // px width
+            const [scrollStats, setScrollStats] = useState(null); // Voor eindscherm
+            const [actionTrigger, setActionTrigger] = useState(0);
+            const [spaceTrigger, setSpaceTrigger] = useState(0);
+            const [scrollingPaused, setScrollingPaused] = useState(false);
+            const [scrollError, setScrollError] = useState(null);
+            const [valveKeys, setValveKeys] = useState(() => {
+                try {
+                    const savedKeys = JSON.parse(localStorage.getItem('valveKeys'));
+                    if (Array.isArray(savedKeys) && savedKeys.length === 3 && new Set(savedKeys).size === 3 && savedKeys.every(key => typeof key === 'string')) {
+                        const wasOldDefault = savedKeys.every((key, index) => key === `Digit${index + 1}`);
+                        return wasOldDefault ? DEFAULT_VALVE_KEYS : savedKeys;
+                    }
+                    return DEFAULT_VALVE_KEYS;
+                } catch {
+                    return DEFAULT_VALVE_KEYS;
+                }
+            });
+            const [keyCaptureIndex, setKeyCaptureIndex] = useState(null);
+            const [keyBindingMessage, setKeyBindingMessage] = useState('');
+
+            const [flashColor, setFlashColor] = useState('bg-slate-900');
+
+            // Hoge precisie referentie voor de ventielen om race condities met snelle toetsaanslagen te voorkomen
+            const activeValvesRef = useRef([false, false, false]);
+            const actionValvesRef = useRef([false, false, false]);
+            const checkTimerRef = useRef(null);
+
+            // Cleanup timer bij unmount of bij verlaten scrolling
+            useEffect(() => () => { if (checkTimerRef.current) clearTimeout(checkTimerRef.current); }, []);
+            useEffect(() => { if (mode !== 'scrolling' && checkTimerRef.current) { clearTimeout(checkTimerRef.current); checkTimerRef.current = null; } }, [mode]);
+            useEffect(() => { localStorage.setItem('valveKeys', JSON.stringify(valveKeys)); }, [valveKeys]);
+
+            useEffect(() => {
+                const minIdx = Math.min(rangeStart, rangeEnd);
+                const maxIdx = Math.max(rangeStart, rangeEnd);
+                const currentIdx = CHROMATIC_SCALE.findIndex(n => n.name === currentNote.name);
+                
+                if (currentIdx < minIdx || currentIdx > maxIdx) {
+                    setCurrentNote(CHROMATIC_SCALE[minIdx]);
+                    setValves([...activeValvesRef.current]);
+                    setFeedback(null);
+                }
+            }, [rangeStart, rangeEnd, currentNote]);
+
+            const pickNewNote = useCallback(() => {
+                const minIdx = Math.min(rangeStart, rangeEnd);
+                const maxIdx = Math.max(rangeStart, rangeEnd);
+                const availableNotes = CHROMATIC_SCALE.slice(minIdx, maxIdx + 1);
+
+                let nextNote;
+                if (availableNotes.length === 1) {
+                    nextNote = availableNotes[0]; 
+                } else {
+                    do {
+                        nextNote = availableNotes[Math.floor(Math.random() * availableNotes.length)];
+                    } while (nextNote.name === currentNote.name);
+                }
+                
+                setCurrentNote(nextNote);
+                // Reset de ventielen voor de volgende ronde (optioneel, maar logisch in practice/sprint)
+                activeValvesRef.current = [false, false, false];
+                setValves([false, false, false]);
+                setFeedback(null);
+            }, [currentNote, rangeStart, rangeEnd]);
+
+            useEffect(() => {
+                let interval = null;
+                if (mode === 'sprint' && isActive && timeLeft > 0) {
+                    interval = setInterval(() => {
+                        setTimeLeft(time => time - 1);
+                    }, 1000);
+                } else if (mode === 'sprint' && timeLeft === 0 && isActive) {
+                    setIsActive(false);
+                    setMode('results');
+                    if (score > highScore) {
+                        setHighScore(score);
+                        localStorage.setItem('sprintHighScore', score);
+                    }
+                }
+                return () => clearInterval(interval);
+            }, [isActive, timeLeft, score, highScore, mode]);
+
+            // Check Answer voor Practice en Sprint
+            const checkAnswerStatic = useCallback((currentValvesState) => {
+                if (mode !== 'practice' && mode !== 'sprint') return;
+                if (!isActive && mode === 'sprint' && timeLeft === 60) return; 
+                if (feedback === 'correct') return; 
+
+                const isCorrect = currentValvesState.every((val, index) => val === currentNote.valves[index]);
+
+                if (isCorrect) {
+                    setFeedback('correct');
+                    setFlashColor('bg-green-900');
+                    if (mode === 'sprint') setScore(s => s + 1);
+                    setTimeout(() => {
+                        setFlashColor('bg-slate-900');
+                        pickNewNote();
+                    }, 400);
+                } else {
+                    setFeedback('incorrect');
+                    setFlashColor('bg-red-900');
+                    setTimeout(() => setFlashColor('bg-slate-900'), 400);
+                    if (mode === 'sprint') setTimeLeft(t => Math.max(0, t - 2)); 
+                }
+            }, [currentNote, mode, isActive, pickNewNote, timeLeft, feedback]);
+
+            useEffect(() => {
+                const handleKeyDown = (e) => {
+                    const keyCode = getKeyboardCode(e);
+                    if (keyCaptureIndex !== null) {
+                        e.preventDefault();
+                        const isBindableKey = /^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(keyCode);
+                        if (!isBindableKey) {
+                            setKeyBindingMessage('Kies een letter of cijfer. Spatie is gereserveerd.');
+                            return;
+                        }
+                        if (valveKeys.some((key, index) => key === keyCode && index !== keyCaptureIndex)) {
+                            setKeyBindingMessage('Deze toets is al aan een ander ventiel gekoppeld.');
+                            return;
+                        }
+
+                        setValveKeys(current => current.map((key, index) => index === keyCaptureIndex ? keyCode : key));
+                        setKeyCaptureIndex(null);
+                        setKeyBindingMessage(`Ventiel ${keyCaptureIndex + 1} ingesteld op ${formatKeyLabel(keyCode)}.`);
+                        activeValvesRef.current = [false, false, false];
+                        actionValvesRef.current = [false, false, false];
+                        setValves([false, false, false]);
+                        return;
+                    }
+
+                    const target = e.target;
+                    if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+                    if (['results', 'scrolling_results', 'scrolling_setup'].includes(mode)) return;
+
+                    if (mode === 'scrolling' && keyCode === 'Space') {
+                        e.preventDefault();
+                        if (!e.repeat) setSpaceTrigger(trigger => trigger + 1);
+                        return;
+                    }
+
+                    const valveIndex = valveKeys.indexOf(keyCode);
+                    const updated = valveIndex !== -1 && !e.repeat;
+                    if (updated) {
+                        activeValvesRef.current[valveIndex] = true;
+                        actionValvesRef.current = [...activeValvesRef.current];
+                    }
+
+                    if (updated) {
+                        e.preventDefault();
+                        setValves([...activeValvesRef.current]);
+                        if (mode === 'scrolling') {
+                            if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+                            checkTimerRef.current = setTimeout(() => setActionTrigger(trigger => trigger + 1), 120);
+                        }
+                    }
+
+                    if ((keyCode === 'Space' || keyCode === 'Enter') && mode !== 'scrolling') {
+                        e.preventDefault(); 
+                        checkAnswerStatic(activeValvesRef.current);
+                    }
+                };
+
+                const handleKeyUp = (e) => {
+                    if (['results', 'scrolling_results', 'scrolling_setup'].includes(mode)) return;
+
+                    const valveIndex = valveKeys.indexOf(getKeyboardCode(e));
+                    const updated = valveIndex !== -1;
+                    if (updated) activeValvesRef.current[valveIndex] = false;
+
+                    if (updated) {
+                        setValves([...activeValvesRef.current]);
+                    }
+                };
+
+                window.addEventListener('keydown', handleKeyDown);
+                window.addEventListener('keyup', handleKeyUp);
+                return () => {
+                    window.removeEventListener('keydown', handleKeyDown);
+                    window.removeEventListener('keyup', handleKeyUp);
+                };
+            }, [checkAnswerStatic, keyCaptureIndex, mode, valveKeys]);
+
+            const scheduleCheck = useCallback(() => {
+                if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+                checkTimerRef.current = setTimeout(() => setActionTrigger(trigger => trigger + 1), 120);
+            }, []);
+
+            const pressValve = (index) => {
+                activeValvesRef.current[index] = true;
+                actionValvesRef.current = [...activeValvesRef.current];
+                setValves([...activeValvesRef.current]);
+                if (mode === 'scrolling') scheduleCheck();
+            };
+
+            const releaseValve = (index) => {
+                activeValvesRef.current[index] = false;
+                setValves([...activeValvesRef.current]);
+            };
+
+            const forceAction = () => {
+                if (mode === 'scrolling') setActionTrigger(trigger => trigger + 1);
+                else checkAnswerStatic(activeValvesRef.current);
+            };
+
+            // Menu navigatie
+            const startSprint = () => {
+                setMode('sprint'); setScore(0); setTimeLeft(60); setIsActive(true);
+                setScrollingPaused(false); setScrollError(null);
+                activeValvesRef.current = [false, false, false]; setValves([false, false, false]);
+                actionValvesRef.current = [false, false, false];
+                pickNewNote();
+            };
+
+            const resetToPractice = () => {
+                setMode('practice'); setIsActive(false); setTimeLeft(60); setScore(0);
+                setScrollingPaused(false); setScrollError(null);
+                activeValvesRef.current = [false, false, false]; setValves([false, false, false]);
+                actionValvesRef.current = [false, false, false];
+                pickNewNote();
+            };
+
+            const startLichtkrant = () => {
+                setMode('scrolling');
+                setIsActive(true);
+                setScrollingPaused(false);
+                setScrollError(null);
+                activeValvesRef.current = [false, false, false]; setValves([false, false, false]);
+                actionValvesRef.current = [false, false, false];
+            };
+
+            const handleScrollingGameOver = useCallback((stats) => {
+                setIsActive(false);
+                setScrollingPaused(false);
+                setScrollStats(stats);
+                setMode('scrolling_results');
+                if (stats.score > scrollingHighScore) {
+                    setScrollingHighScore(stats.score);
+                    localStorage.setItem('scrollingHighScore', stats.score);
+                }
+            }, [scrollingHighScore]);
+
+            const handleScrollMistake = useCallback((info) => {
+                setScrollError(info);
+                setScrollingPaused(true);
+            }, []);
+
+            const resolveScrollMistake = useCallback(() => {
+                setScrollError(null);
+                setScrollingPaused(false);
+            }, []);
+
+            const pauseScrolling = useCallback(() => setScrollingPaused(true), []);
+            const resumeScrolling = useCallback(() => setScrollingPaused(false), []);
+
+            return (
+                <div className={`min-h-screen transition-colors duration-300 flex flex-col items-center py-6 px-4 ${flashColor}`}>
+                    
+                    {/* Header */}
+                    <header className="max-w-4xl w-full text-center mb-6">
+                        <h1 className="text-3xl md:text-5xl font-extrabold mb-2 flex items-center justify-center gap-3 text-yellow-400">
+                        <Music size={36} /> Trompet Grepen
+                        </h1>
+                        <p className="text-slate-300 text-sm md:text-lg">Automatiseer je vingers voor de chromatische toonladder</p>
+                    </header>
+
+                    {/* Hoofdmenu (Niet in gameplay) */}
+                    {['practice', 'sprint', 'scrolling_setup'].includes(mode) && (
+                        <div className="flex flex-col gap-4 mb-6 max-w-2xl w-full">
+                            {/* Oefenbereik instellen */}
+                            <div className="bg-slate-800 rounded-2xl p-4 shadow-xl border border-slate-700">
+                                <h3 className="text-slate-300 font-bold mb-3 flex items-center gap-2">
+                                <Settings2 size={18} /> Oefenbereik (Voor alle modes)
+                                </h3>
+                                <div className="flex items-center gap-3">
+                                <select 
+                                    className="flex-1 bg-slate-900 border border-slate-600 text-white rounded-xl p-3 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
+                                    value={rangeStart} onChange={(e) => setRangeStart(Number(e.target.value))}
+                                >
+                                    {CHROMATIC_SCALE.map((note, idx) => <option key={`start-${idx}`} value={idx}>{note.name}</option>)}
+                                </select>
+                                <span className="text-slate-400 font-medium">tot</span>
+                                <select 
+                                    className="flex-1 bg-slate-900 border border-slate-600 text-white rounded-xl p-3 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
+                                    value={rangeEnd} onChange={(e) => setRangeEnd(Number(e.target.value))}
+                                >
+                                    {CHROMATIC_SCALE.map((note, idx) => <option key={`end-${idx}`} value={idx}>{note.name}</option>)}
+                                </select>
+                                </div>
+                            </div>
+
+                            <div className="bg-slate-800 rounded-2xl p-4 shadow-xl border border-slate-700">
+                                <h3 className="text-slate-300 font-bold mb-2 flex items-center gap-2">
+                                    <Settings2 size={18} /> Toetsen voor ventielen
+                                </h3>
+                                <p className="text-slate-400 text-sm mb-3">
+                                    Kies een ventiel en druk daarna op een letter of cijfer. De spatiebalk blijft gereserveerd.
+                                </p>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {valveKeys.map((keyCode, index) => (
+                                        <button
+                                            key={`valve-key-${index}`}
+                                            onClick={() => {
+                                                setKeyCaptureIndex(index);
+                                                setKeyBindingMessage(`Druk op de gewenste toets voor ventiel ${index + 1}.`);
+                                            }}
+                                            className={`py-3 rounded-xl border font-bold transition-colors ${keyCaptureIndex === index
+                                                ? 'bg-yellow-500/20 border-yellow-500 text-yellow-300'
+                                                : 'bg-slate-900 border-slate-600 text-white hover:border-yellow-500'}`}
+                                        >
+                                            V{index + 1}: {keyCaptureIndex === index ? 'Druk toets…' : formatKeyLabel(keyCode)}
+                                        </button>
+                                    ))}
+                                </div>
+                                {keyBindingMessage && <p className="text-yellow-300 text-xs mt-3" role="status">{keyBindingMessage}</p>}
+                            </div>
+
+                            {/* Mode Selectie Knoppen */}
+                            <div className="bg-slate-800 rounded-2xl p-2 flex flex-wrap gap-2 shadow-xl border border-slate-700">
+                                <button onClick={resetToPractice} className={`flex-1 min-w-[120px] py-3 px-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${mode === 'practice' ? 'bg-yellow-500 text-slate-900 shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
+                                    <Music size={18} /> Oefen
+                                </button>
+                                <button onClick={startSprint} className={`flex-1 min-w-[120px] py-3 px-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${mode === 'sprint' ? 'bg-yellow-500 text-slate-900 shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
+                                    <Timer size={18} /> Sprint
+                                </button>
+                                <button onClick={() => setMode('scrolling_setup')} className={`flex-1 min-w-[120px] py-3 px-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${mode === 'scrolling_setup' ? 'bg-yellow-500 text-slate-900 shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
+                                    <FastForward size={18} /> Lichtkrant
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Lichtkrant Setup Scherm */}
+                    {mode === 'scrolling_setup' && (
+                        <div className="max-w-2xl w-full bg-slate-800 rounded-3xl shadow-2xl p-6 border border-slate-700">
+                            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
+                                <FastForward className="text-yellow-400" /> Instellingen Lichtkrant
+                            </h2>
+                            
+                            <div className="space-y-6 mb-8">
+                                <div>
+                                    <label htmlFor="scrolling-sequence" className="block text-slate-300 font-bold mb-2">
+                                        Notenreeks
+                                    </label>
+                                    <select
+                                        id="scrolling-sequence"
+                                        value={sequenceMode}
+                                        onChange={(e) => setSequenceMode(e.target.value)}
+                                        className="w-full bg-slate-900 border border-slate-600 text-white rounded-xl p-3 focus:outline-none focus:border-yellow-500 cursor-pointer"
+                                    >
+                                        <option value="random">Willekeurige noten</option>
+                                        <option value="major">Gewone toonladder (majeur), op en neer</option>
+                                        <option value="chromatic">Chromatische toonladder, op en neer</option>
+                                    </select>
+                                    {sequenceMode !== 'random' && (
+                                        <p className="text-slate-400 text-xs mt-2">
+                                            De toonladder loopt door het ingestelde oefenbereik. Bij majeur is de laagste noot de grondtoon; toonladdermodi bevatten geen rusten.
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div>
+                                    <label className="flex justify-between text-slate-300 font-bold mb-2">
+                                        <span>Tempo</span>
+                                        <span className="text-yellow-400">{tempoBpm} BPM</span>
+                                    </label>
+                                    <div className="flex items-center gap-3">
+                                        <button
+                                            type="button"
+                                            aria-label="Tempo 10 BPM lager"
+                                            onClick={() => setTempoBpm(bpm => Math.max(40, bpm - 10))}
+                                            disabled={tempoBpm <= 40}
+                                            className="px-3 py-2 rounded-lg bg-slate-700 text-white font-bold disabled:opacity-40"
+                                        >−10</button>
+                                        <input 
+                                            type="range" min="40" max="240" step="10" 
+                                            value={tempoBpm} 
+                                            onChange={(e) => setTempoBpm(Number(e.target.value))}
+                                            aria-label="Tempo in BPM"
+                                            className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-400"
+                                        />
+                                        <button
+                                            type="button"
+                                            aria-label="Tempo 10 BPM hoger"
+                                            onClick={() => setTempoBpm(bpm => Math.min(240, bpm + 10))}
+                                            disabled={tempoBpm >= 240}
+                                            className="px-3 py-2 rounded-lg bg-slate-700 text-white font-bold disabled:opacity-40"
+                                        >+10</button>
+                                    </div>
+                                    <div className="flex justify-between text-xs text-slate-500 mt-2">
+                                        <span>40 BPM</span><span>240 BPM</span>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <label className="flex justify-between text-slate-300 font-bold mb-2">
+                                        <span>Grootte Doelvenster</span>
+                                        <span className="text-yellow-400">{windowSize === 60 ? 'Klein (Moeilijk)' : windowSize === 100 ? 'Normaal' : 'Groot (Makkelijk)'}</span>
+                                    </label>
+                                    <div className="flex gap-2">
+                                        {[
+                                            { val: 60, label: 'Klein' },
+                                            { val: 100, label: 'Normaal' },
+                                            { val: 160, label: 'Groot' }
+                                        ].map(opt => (
+                                            <button 
+                                                key={opt.val}
+                                                onClick={() => setWindowSize(opt.val)}
+                                                className={`flex-1 py-2 rounded-lg font-bold border transition-colors ${windowSize === opt.val ? 'bg-yellow-500/20 border-yellow-500 text-yellow-400' : 'border-slate-600 text-slate-400 hover:border-slate-500'}`}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button 
+                                onClick={startLichtkrant}
+                                className="w-full py-4 bg-green-500 hover:bg-green-600 text-white rounded-2xl text-xl font-bold shadow-lg shadow-green-500/30 transition-all flex justify-center items-center gap-2"
+                            >
+                                Start 100 Noten <Play size={24} />
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Lichtkrant Gameplay */}
+                    {mode === 'scrolling' && (
+                        <div className="max-w-4xl w-full">
+                            <div className="flex justify-end mb-3">
+                                <button
+                                    onClick={resetToPractice}
+                                    className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-2"
+                                >
+                                    <XCircle size={18} /> Stop / Terug naar menu
+                                </button>
+                            </div>
+                            {scrollingPaused && (
+                                <div className={`mb-4 rounded-2xl border p-5 text-center shadow-lg ${scrollError ? 'bg-red-950/90 border-red-500' : 'bg-slate-800 border-yellow-500'}`} role="alert">
+                                    {scrollError ? (
+                                        <>
+                                            <h2 className="text-xl font-black text-white mb-2">
+                                                {scrollError.isMissed ? 'Gemist' : 'Fout'} — {scrollError.noteName}
+                                            </h2>
+                                            <p className="text-slate-200">
+                                                {scrollError.isRest
+                                                    ? 'Dit was een rust. Laat alle ventielen los en druk op Spatie om verder te gaan.'
+                                                    : `Juiste combinatie: ${scrollError.valves.map((isDown, index) => isDown ? `V${index + 1} (${formatKeyLabel(valveKeys[index])})` : null).filter(Boolean).join(' + ') || 'geen ventielen'}.`}
+                                            </p>
+                                            {!scrollError.isRest && (
+                                                <p className="text-slate-300 text-sm mt-1">
+                                                    {scrollError.valves.every(v => !v)
+                                                        ? 'Laat alle ventielen los en druk op Spatie om verder te gaan.'
+                                                        : 'Druk de juiste toetscombinatie in om verder te gaan.'}
+                                                </p>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <h2 className="text-xl font-black text-white mb-1">Gepauzeerd</h2>
+                                            <p className="text-slate-300">Druk op Spatie om verder te gaan.</p>
+                                        </>
+                                    )}
+                                </div>
+                            )}
+                            <ScrollingStaff 
+                                isActive={isActive} 
+                                isPaused={scrollingPaused}
+                                errorInfo={scrollError}
+                                tempoBpm={tempoBpm} 
+                                sequenceMode={sequenceMode}
+                                windowSize={windowSize} 
+                                rangeStart={rangeStart} 
+                                rangeEnd={rangeEnd} 
+                                onGameOver={handleScrollingGameOver}
+                                onMistake={handleScrollMistake}
+                                onResolveMistake={resolveScrollMistake}
+                                onManualPause={pauseScrolling}
+                                onManualResume={resumeScrolling}
+                                actionTrigger={actionTrigger}
+                                spaceTrigger={spaceTrigger}
+                                activeValvesRef={activeValvesRef}
+                                actionValvesRef={actionValvesRef}
+                            />
+                        </div>
+                    )}
+
+                    {/* Practice & Sprint Gameplay */}
+                    {(mode === 'practice' || mode === 'sprint') && (
+                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-700">
+                        
+                        <div className="flex justify-between items-center p-4 bg-slate-900/50 border-b border-slate-700">
+                            {mode === 'sprint' ? (
+                            <>
+                                <div className={`flex items-center gap-2 text-xl font-bold ${timeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-yellow-400'}`}>
+                                <Timer size={24} /> {timeLeft}s
+                                </div>
+                                <div className="text-xl font-bold text-white">Score: {score}</div>
+                            </>
+                            ) : (
+                            <div className="w-full text-center text-slate-400 font-medium text-sm">
+                                Oefenmodus - Geen tijdslimiet
+                            </div>
+                            )}
+                        </div>
+
+                        <div className="py-8 px-6 text-center relative">
+                            {feedback === 'incorrect' && (
+                            <div className="absolute top-4 left-0 right-0 flex justify-center animate-bounce z-10">
+                                <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-bold flex items-center gap-2 shadow-lg">
+                                <XCircle size={16} /> Fout! Correct was: {currentNote.valves.map((v, i) => v ? i+1 : '').filter(String).join(', ') || '0'}
+                                </span>
+                            </div>
+                            )}
+                            <StaffDisplay note={currentNote} />
+                            <h2 className="text-4xl font-black mb-2 text-white">{currentNote.name}</h2>
+                            <p className="text-slate-400 text-base">{currentNote.desc}</p>
+                        </div>
+                        </main>
+                    )}
+
+                    {/* Resultaten Schermen */}
+                    {mode === 'results' && (
+                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl p-8 text-center border border-slate-700">
+                            <Timer size={64} className="mx-auto text-yellow-400 mb-4" />
+                            <h2 className="text-3xl font-black mb-2">Tijd is om!</h2>
+                            <div className="bg-slate-900 rounded-2xl p-6 my-6">
+                                <p className="text-slate-400 mb-2">Jouw Score</p>
+                                <p className="text-6xl font-black text-yellow-400 mb-4">{score}</p>
+                                <p className="text-slate-300">Hoogste score: {highScore}</p>
+                            </div>
+                            <button onClick={startSprint} className="w-full py-4 bg-yellow-500 hover:bg-yellow-400 text-slate-900 rounded-2xl text-xl font-bold mb-4 shadow-lg flex justify-center gap-2">
+                                Opnieuw <RotateCcw size={24} />
+                            </button>
+                            <button onClick={resetToPractice} className="w-full py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-2xl text-lg font-bold">Terug Menu</button>
+                        </main>
+                    )}
+
+                    {mode === 'scrolling_results' && scrollStats && (
+                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl p-8 text-center border border-slate-700">
+                            <FastForward size={64} className="mx-auto text-yellow-400 mb-4" />
+                            <h2 className="text-3xl font-black mb-2">Lichtkrant Voltooid!</h2>
+                            <div className="bg-slate-900 rounded-2xl p-6 my-6 text-left space-y-3">
+                                <div className="text-center border-b border-slate-700 pb-4 mb-4">
+                                    <p className="text-slate-400 mb-1">Eindscore</p>
+                                    <p className="text-5xl font-black text-yellow-400">{Math.floor(scrollStats.score)}</p>
+                                    <p className="text-xs text-slate-500 mt-2">Hoogste score: {scrollingHighScore}</p>
+                                </div>
+                                <div className="flex justify-between text-lg"><span className="text-slate-300">Correct:</span> <span className="text-green-400 font-bold">{scrollStats.hits}</span></div>
+                                <div className="flex justify-between text-lg"><span className="text-slate-300">Fout ingedrukt:</span> <span className="text-red-400 font-bold">{scrollStats.errors}</span></div>
+                                <div className="flex justify-between text-lg"><span className="text-slate-300">Compleet gemist:</span> <span className="text-slate-500 font-bold">{scrollStats.misses}</span></div>
+                                {scrollStats.restsPassed > 0 && <div className="flex justify-between text-lg"><span className="text-slate-300">Rusten gepasseerd:</span> <span className="text-slate-400 font-bold">{scrollStats.restsPassed}</span></div>}
+                            </div>
+                            <button onClick={startLichtkrant} className="w-full py-4 bg-yellow-500 hover:bg-yellow-400 text-slate-900 rounded-2xl text-xl font-bold mb-4 shadow-lg flex justify-center gap-2">
+                                Opnieuw Spelen <RotateCcw size={24} />
+                            </button>
+                            <button onClick={resetToPractice} className="w-full py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-2xl text-lg font-bold">Instellingen / Menu</button>
+                        </main>
+                    )}
+
+                    {/* Ventielen (Zichtbaar tijdens alle actieve gameplay modes) */}
+                    {['practice', 'sprint', 'scrolling'].includes(mode) && (
+                        <div className="max-w-2xl w-full pb-10 px-6 mt-8">
+                            <div className="flex justify-center gap-4 sm:gap-10 mb-8 relative max-w-md mx-auto">
+                                <div className="absolute top-1/2 left-8 right-8 h-4 bg-gradient-to-b from-yellow-300 to-yellow-600 rounded shadow-inner -z-10 transform -translate-y-1/2"></div>
+                                {[0, 1, 2].map((valveIndex) => (
+                                    <div key={valveIndex} className="flex flex-col items-center">
+                                    <button
+                                        onMouseDown={() => pressValve(valveIndex)}
+                                        onMouseUp={() => releaseValve(valveIndex)}
+                                        onMouseLeave={() => releaseValve(valveIndex)}
+                                        className={`w-16 h-24 sm:w-20 sm:h-28 rounded-t-xl border-4 transition-all duration-75 relative shadow-lg
+                                        ${valves[valveIndex] 
+                                            ? 'bg-yellow-600 border-yellow-700 translate-y-6 shadow-none' 
+                                            : 'bg-gradient-to-b from-yellow-200 to-yellow-500 border-yellow-600 -translate-y-2'
+                                        }`}
+                                    >
+                                        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-10 h-4 rounded-full bg-white opacity-40"></div>
+                                    </button>
+                                    <span className="mt-8 font-bold text-slate-400">V{valveIndex + 1}</span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {mode !== 'scrolling' && (
+                            <button 
+                                onClick={forceAction}
+                                className={`max-w-md mx-auto w-full py-4 sm:py-5 rounded-2xl text-xl font-bold transition-all flex justify-center items-center gap-2
+                                ${(mode === 'sprint' && !isActive) 
+                                    ? 'bg-green-500 hover:bg-green-600 text-white shadow-green-500/50' 
+                                    : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-500/50'
+                                } shadow-lg active:scale-95`}
+                            >
+                                {(mode === 'sprint' && !isActive) ? (
+                                    <>Start Sprint <Play size={24} /></>
+                                ) : (
+                                    <>BEVESTIG (Enter/Spatie) <CheckCircle2 size={24} /></>
+                                )}
+                            </button>
+                            )}
+                            
+                            <p className="text-center text-slate-500 text-xs sm:text-sm mt-6">
+                                Toetsenbord bediening sterk aangeraden:<br className="sm:hidden" />
+                                {valveKeys.map((keyCode, index) => (
+                                    <kbd key={`key-hint-${index}`} className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">
+                                        {formatKeyLabel(keyCode)}
+                                    </kbd>
+                                ))}
+                                {mode === 'scrolling'
+                                    ? <> en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Spatiebalk</kbd> (pauze / hervat)</>
+                                    : <> en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Enter / Spatie</kbd></>}
+                                {mode === 'scrolling' && <><br />Bij een noot zonder ventielen: niets indrukken.</>}
+                            </p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
