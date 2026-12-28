@@ -534,6 +534,13 @@ kbd {
 }
 .local-booknote strong { color: #e2e8f0; font-weight: 650; }
 .local-booknote a { color: #7dd3fc; }
+.local-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.bulk-status { flex: 1 1 100%; font-size: .74rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+.bulk-status:empty { display: none; }
+.bulk-status.ok { color: #86efac; }
+.bulk-status.warn { color: #fcd34d; }
+.local-stored { flex: 1 1 100%; margin: 0; font-size: .74rem; color: #7dd3fc; line-height: 1.45; }
+.local-mark { color: #7dd3fc; font-size: .66rem; font-weight: 650; white-space: nowrap; }
 
 /* Bediening */
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 13px; }

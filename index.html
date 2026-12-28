@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=20261229c">
+  <link rel="stylesheet" href="style.css?v=20261229d">
 </head>
 <body>
   <header class="topbar">
@@ -81,21 +81,29 @@
         <div class="local-panel" id="localPanel" hidden>
           <div class="mylib-helper" id="mylibHelper" hidden>
             <div class="mylib-head"><span aria-hidden="true">🔑</span> Officiële audio via MyLibrary</div>
-            <p class="mylib-text">Gebruik je <strong>eigen code uit het boek</strong> op de officiële site van Hal Leonard. De code blijft alleen op dit apparaat; de app opent de site en kopieert je code.</p>
+            <p class="mylib-text">Gebruik je <strong>eigen code uit het boek</strong> op de officiële site van Hal Leonard. De code blijft alleen op dit apparaat; de app opent de site en kopieert je code. De app haalt zelf <strong>geen muziek op</strong>: kies of download je track daar (voor eigen gebruik) en koppel het audiobestand hieronder. Een gekoppeld bestand blijft daarna op dit apparaat bij de juiste track staan.</p>
             <div class="mylib-row">
               <input id="mylibCode" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="19" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="MyLibrary-code">
               <button class="btn small primary" id="mylibOpen" type="button">Open MyLibrary ↗</button>
             </div>
             <p class="mylib-status" id="mylibStatus" aria-live="polite"></p>
-            <p class="mylib-note">Download daar je track (voor eigen gebruik) en kies hieronder <strong>Kies of sleep een audiobestand</strong>.</p>
+            <p class="mylib-note">Koppel hieronder één bestand voor dit nummer, of importeer in één keer <strong>meerdere bestanden of een hele map</strong> voor dit boek.</p>
           </div>
           <p class="local-booknote" id="localBookNote" hidden></p>
           <label class="dropzone" id="dropzone" for="localFile" tabindex="0" role="button">
             <span class="dz-icon" aria-hidden="true">🎵</span>
-            <strong>Kies of sleep een audiobestand</strong>
-            <span>mp3, m4a, wav, ogg of flac · blijft alleen op dit apparaat</span>
+            <strong id="dropzoneTitle">Kies of sleep een audiobestand voor dit nummer</strong>
+            <span>mp3, m4a, wav, ogg of flac · wordt lokaal bij deze track opgeslagen</span>
           </label>
           <input id="localFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" hidden>
+          <div class="local-bulk">
+            <button class="btn small" id="importFilesBtn" type="button" title="Meerdere audiobestanden in één keer aan de juiste tracks van dit boek koppelen">📂 Meerdere bestanden koppelen…</button>
+            <button class="btn small" id="importFolderBtn" type="button" title="Een hele map met audiobestanden in één keer inlezen en koppelen">📁 Map koppelen…</button>
+            <input id="importFiles" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac,.opus" multiple hidden>
+            <input id="importFolder" type="file" webkitdirectory multiple hidden>
+            <span class="bulk-status" id="bulkStatus" aria-live="polite"></span>
+            <p class="local-stored" id="localStored" hidden></p>
+          </div>
           <div id="localLoaded" hidden>
             <div class="local-file-meta">
               <span class="name" id="localFileName"></span>
@@ -130,7 +138,7 @@
     </section>
   </main>
 
-  <script src="data.js?v=20261229c"></script>
+  <script src="data.js?v=20261229d"></script>
   <script>
   (() => {
     'use strict';
@@ -164,6 +172,8 @@
       ytFallbackTitle: $('ytFallbackTitle'), ytFallbackText: $('ytFallbackText'),
       localPanel: $('localPanel'), dropzone: $('dropzone'), localFile: $('localFile'), localLoaded: $('localLoaded'),
       localFileName: $('localFileName'), clearLocalBtn: $('clearLocalBtn'), localAudio: $('localAudio'),
+      importFilesBtn: $('importFilesBtn'), importFolderBtn: $('importFolderBtn'), importFiles: $('importFiles'), importFolder: $('importFolder'),
+      bulkStatus: $('bulkStatus'), localStored: $('localStored'),
       mylibHelper: $('mylibHelper'), localBookNote: $('localBookNote'),
       mylibCode: $('mylibCode'), mylibOpen: $('mylibOpen'), mylibStatus: $('mylibStatus'),
       playBtn: $('playBtn'), restartBtn: $('restartBtn'), loopBtn: $('loopBtn'), ytLink: $('ytLink'),
@@ -358,16 +368,120 @@
       }
     }
 
-    // ---------- Local audio ----------
-    let localUrl = null, localFileName = null;
+    // ---------- Local audio (per track opgeslagen in IndexedDB) ----------
+    const AUDIO_DB_NAME = 'trompetTrainerAudio';
+    const AUDIO_STORE = 'trackAudio';
+    const AUDIO_EXT_RE = /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|webm)$/i;
+    let localUrl = null, localFileName = null, localKey = null;
+    let localLoadToken = 0;
+    let localIndex = new Map(); // trackKey -> { name, type, size, updatedAt }
+    let audioDbPromise = null;
 
-    function handleLocalFile(file) {
-      if (!file) return;
-      const ok = (file.type && file.type.indexOf('audio/') === 0) || /\.(mp3|m4a|aac|wav|ogg|oga|flac|opus|webm)$/i.test(file.name);
-      if (!ok) { alert('Kies een audiobestand (mp3, m4a, wav, ogg of flac).'); return; }
+    function openAudioDb() {
+      if (audioDbPromise) return audioDbPromise;
+      audioDbPromise = new Promise((resolve) => {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        let req;
+        try { req = indexedDB.open(AUDIO_DB_NAME, 1); } catch (e) { resolve(null); return; }
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE)) db.createObjectStore(AUDIO_STORE, { keyPath: 'key' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+        req.onblocked = () => resolve(null);
+      });
+      return audioDbPromise;
+    }
+
+    function audioDbPut(record) {
+      return openAudioDb().then((db) => new Promise((resolve) => {
+        if (!db) { resolve(false); return; }
+        try {
+          const tx = db.transaction(AUDIO_STORE, 'readwrite');
+          tx.objectStore(AUDIO_STORE).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (e) { resolve(false); }
+      }));
+    }
+
+    function audioDbGet(key) {
+      return openAudioDb().then((db) => new Promise((resolve) => {
+        if (!db) { resolve(null); return; }
+        try {
+          const tx = db.transaction(AUDIO_STORE, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      }));
+    }
+
+    function audioDbDelete(key) {
+      return openAudioDb().then((db) => new Promise((resolve) => {
+        if (!db) { resolve(false); return; }
+        try {
+          const tx = db.transaction(AUDIO_STORE, 'readwrite');
+          tx.objectStore(AUDIO_STORE).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (e) { resolve(false); }
+      }));
+    }
+
+    function loadAudioIndex() {
+      return openAudioDb().then((db) => new Promise((resolve) => {
+        if (!db) { resolve(); return; }
+        try {
+          const tx = db.transaction(AUDIO_STORE, 'readonly');
+          const req = tx.objectStore(AUDIO_STORE).openCursor();
+          req.onsuccess = () => {
+            const cur = req.result;
+            if (!cur) { resolve(); return; }
+            const v = cur.value || {};
+            localIndex.set(cur.key, { name: v.name || 'audiobestand', type: v.type || '', size: v.size || 0, updatedAt: v.updatedAt || 0 });
+            cur.continue();
+          };
+          req.onerror = () => resolve();
+        } catch (e) { resolve(); }
+      }));
+    }
+
+    function isAudioFile(file) {
+      return !!file && ((file.type && file.type.indexOf('audio/') === 0) || AUDIO_EXT_RE.test(file.name || ''));
+    }
+
+    function setBulkStatus(text, kind) {
+      if (!els.bulkStatus) return;
+      els.bulkStatus.textContent = text || '';
+      els.bulkStatus.className = 'bulk-status' + (kind ? ' ' + kind : '');
+    }
+
+    function detachLocalAudio() {
+      if (els.localAudio) {
+        try { els.localAudio.pause(); } catch (e) { /* niets */ }
+        els.localAudio.removeAttribute('src');
+        try { els.localAudio.load(); } catch (e) { /* niets */ }
+      }
       if (localUrl) URL.revokeObjectURL(localUrl);
-      localUrl = URL.createObjectURL(file);
-      localFileName = file.name;
+      localUrl = null;
+      localFileName = null;
+      localKey = null;
+      localLoadToken++;
+      if (els.localFileName) els.localFileName.textContent = '';
+      if (els.localLoaded) els.localLoaded.hidden = true;
+      if (els.dropzone) els.dropzone.hidden = false;
+    }
+
+    function attachLocalBlob(blob, name, key, autoplay) {
+      if (!blob || !key) return;
+      if (localUrl) URL.revokeObjectURL(localUrl);
+      localUrl = URL.createObjectURL(blob);
+      localFileName = name || 'audiobestand';
+      localKey = key;
       els.localAudio.pause();
       els.localAudio.src = localUrl;
       els.localAudio.loop = state.loop;
@@ -378,21 +492,111 @@
       } catch (e) { /* niets */ }
       els.localAudio.playbackRate = state.rate;
       els.localAudio.load();
-      els.localAudio.play().catch(() => { /* autoplay geweigerd */ });
+      if (autoplay) els.localAudio.play().catch(() => { /* autoplay geweigerd */ });
       renderLocalPanel();
       updatePlayButton();
     }
 
-    function clearLocalFile() {
-      if (els.localAudio) {
-        try { els.localAudio.pause(); } catch (e) { /* niets */ }
-        els.localAudio.removeAttribute('src');
-        try { els.localAudio.load(); } catch (e) { /* niets */ }
+    async function handleLocalFile(file) {
+      if (!file) return;
+      if (!isAudioFile(file)) { alert('Kies een audiobestand (mp3, m4a, wav, ogg of flac).'); return; }
+      const key = state.trackKey;
+      if (!key) return;
+      const record = { key, name: file.name, type: file.type || 'audio/mpeg', size: file.size || 0, blob: file, updatedAt: Date.now() };
+      const ok = await audioDbPut(record);
+      if (ok) localIndex.set(key, { name: record.name, type: record.type, size: record.size, updatedAt: record.updatedAt });
+      setBulkStatus(ok
+        ? `“${record.name}” gekoppeld aan dit nummer en lokaal opgeslagen.`
+        : 'Let op: dit bestand kan niet blijvend worden opgeslagen (bijv. privémodus); het speelt wel tot je de pagina sluit.', ok ? 'ok' : 'warn');
+      attachLocalBlob(file, record.name, key, true);
+      renderList();
+    }
+
+    async function clearLocalFile() {
+      const key = localKey || state.trackKey;
+      detachLocalAudio();
+      if (key) {
+        localIndex.delete(key);
+        await audioDbDelete(key);
       }
-      if (localUrl) URL.revokeObjectURL(localUrl);
-      localUrl = null;
-      localFileName = null;
+      setBulkStatus('');
+      renderList();
       renderLocalPanel();
+      updatePlayButton();
+    }
+
+    async function ensureLocalForCurrent(force) {
+      const key = state.trackKey;
+      if (!key) return;
+      if (!force && localKey === key && localFileName) { renderLocalPanel(); updatePlayButton(); return; }
+      const meta = localIndex.get(key);
+      if (!meta) { renderLocalPanel(); updatePlayButton(); return; }
+      const token = ++localLoadToken;
+      const rec = await audioDbGet(key);
+      if (token !== localLoadToken || !currentTrack || currentTrack.key !== key) return;
+      if (!currentSource || currentSource.type !== 'local') return;
+      if (rec && rec.blob) attachLocalBlob(rec.blob, rec.name || meta.name, key, false);
+      else { renderLocalPanel(); updatePlayButton(); }
+    }
+
+    function normMatchText(s) {
+      return norm(String(s || '')).replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function matchAudioFilesToBook(files, book) {
+      const items = getBookItems(book).filter((it) => it.type === 'track' && !it.bonus && it.number != null);
+      const titles = items
+        .map((it) => ({ it, t: normMatchText(it.title) }))
+        .filter((x) => x.t.length >= 3);
+      const byNumber = new Map();
+      items.forEach((it) => { if (!byNumber.has(it.number)) byNumber.set(it.number, it); });
+      const matched = [], unmatched = [];
+      files.forEach((file) => {
+        const base = normMatchText(String(file.name || '').replace(/\.[^.]+$/, ''));
+        let target = null;
+        const titleHits = titles.filter((x) => base && base.includes(x.t));
+        const uniqueHits = [...new Map(titleHits.map((x) => [x.it.key, x.it])).values()];
+        if (uniqueHits.length === 1) {
+          target = uniqueHits[0];
+        } else {
+          const m = base.match(/^(\d{1,3})(?:\s|$)/) || base.match(/\b(?:track|nr|nummer|les|nt)\s*(\d{1,3})(?:\s|$)/);
+          if (m) target = byNumber.get(Number(m[1])) || null;
+          if (!target && uniqueHits.length > 1) target = uniqueHits[0];
+        }
+        if (target) matched.push({ key: target.key, file });
+        else unmatched.push(file);
+      });
+      return { matched, unmatched };
+    }
+
+    async function handleBulkFiles(fileList) {
+      const all = Array.from(fileList || []);
+      const files = all.filter(isAudioFile);
+      if (!files.length) { setBulkStatus('Geen audiobestanden gevonden om te koppelen.', 'warn'); return; }
+      const book = currentBookObj || currentBook();
+      if (!book) return;
+      const { matched, unmatched } = matchAudioFilesToBook(files, book);
+      let saved = 0;
+      const failed = [];
+      for (const m of matched) {
+        const f = m.file;
+        const record = { key: m.key, name: f.name, type: f.type || 'audio/mpeg', size: f.size || 0, blob: f, updatedAt: Date.now() };
+        const ok = await audioDbPut(record);
+        if (ok) {
+          saved++;
+          localIndex.set(m.key, { name: record.name, type: record.type, size: record.size, updatedAt: record.updatedAt });
+        } else failed.push(f.name);
+      }
+      const head = `${matched.length} van ${files.length} bestand(en) herkend voor “${book.title}”${saved ? ` · ${saved} lokaal opgeslagen` : ''}`;
+      const parts = [head];
+      if (failed.length) parts.push(`Niet kunnen opslaan (bijv. privémodus): ${failed.slice(0, 3).join(', ')}${failed.length > 3 ? ' …' : ''}`);
+      if (unmatched.length) parts.push(`Niet herkend (hoort niet bij dit boek of onbekende naam): ${unmatched.slice(0, 5).map((f) => f.name).join(', ')}${unmatched.length > 5 ? ' …' : ''}`);
+      setBulkStatus(parts.join('. ') + '.', unmatched.length || failed.length ? 'warn' : 'ok');
+      renderList();
+      renderLocalPanel();
+      if (currentSource && currentSource.type === 'local') {
+        await ensureLocalForCurrent(matched.some((m) => m.key === state.trackKey));
+      }
       updatePlayButton();
     }
 
@@ -412,6 +616,12 @@
         const note = !usesMylib && book && book.localNote ? book.localNote : '';
         els.localBookNote.hidden = !note;
         els.localBookNote.innerHTML = note;
+      }
+      if (els.localStored) {
+        let count = 0;
+        if (book) getBookItems(book).forEach((it) => { if (localIndex.has(it.key)) count++; });
+        els.localStored.hidden = count === 0;
+        els.localStored.textContent = count ? `🎵 ${count} audiobestand${count === 1 ? '' : 'en'} voor dit boek lokaal opgeslagen.` : '';
       }
     }
 
@@ -515,7 +725,9 @@
       } else {
         badge = t.number;
         const hasVideo = SOURCE_ORDER.some((k) => t.sources && t.sources[k]);
-        meta = hasVideo ? `<span class="dots">${sourceDots(t)}</span>` : '<span>alleen lokaal</span>';
+        const hasLocal = localIndex.has(t.key);
+        const localMark = hasLocal ? '<span class="local-mark" title="Lokaal audiobestand gekoppeld en op dit apparaat opgeslagen">🎵 lokaal</span>' : '';
+        meta = hasVideo ? `<span class="dots">${sourceDots(t)}</span>${localMark}` : `<span>${hasLocal ? 'lokaal bestand gekoppeld' : 'alleen lokaal'}</span>${localMark}`;
       }
       return `<button type="button" class="${cls}" data-track-key="${esc(t.key)}" role="option" aria-selected="${active}" title="${esc(titleAttr)}">
         <span class="track-num">${esc(String(badge))}</span>
@@ -589,7 +801,7 @@
       const book = BOOK_BY_ITEM.get(key) || currentBook();
       const trackChanged = !!currentTrack && currentTrack.key !== key;
       stopPlayback();
-      if (trackChanged) clearLocalFile();
+      if (trackChanged) { detachLocalAudio(); setBulkStatus(''); }
       if (book && state.bookId !== book.id) {
         state.bookId = book.id;
         els.bookSelect.value = book.id;
@@ -740,6 +952,7 @@
         renderLocalPanel();
         renderSourceInfo();
         applyRateToMedia();
+        ensureLocalForCurrent();
       }
       updatePlayButton();
       updateLoopButton();
@@ -939,7 +1152,10 @@
     }
 
     // ---------- Init ----------
-    function init() {
+    async function init() {
+      // Eerder gekoppelde lokale audiobestanden laden (alleen namen; audio zelf pas bij gebruik)
+      try { await loadAudioIndex(); } catch (e) { /* niets */ }
+
       // Boeken / lessen
       loadState();
       initBooks();
@@ -993,6 +1209,18 @@
         e.target.value = '';
       });
       els.clearLocalBtn.addEventListener('click', clearLocalFile);
+      els.importFilesBtn.addEventListener('click', () => els.importFiles.click());
+      els.importFolderBtn.addEventListener('click', () => els.importFolder.click());
+      els.importFiles.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        await handleBulkFiles(files);
+      });
+      els.importFolder.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = '';
+        await handleBulkFiles(files);
+      });
       els.dropzone.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -1008,8 +1236,10 @@
         els.dropzone.classList.remove('drag');
       }));
       els.dropzone.addEventListener('drop', (e) => {
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) handleLocalFile(file);
+        const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        if (!files.length) return;
+        if (files.length === 1) handleLocalFile(files[0]);
+        else handleBulkFiles(files);
       });
 
       // MyLibrary-hulp (in het lokale-bestandpaneel)
@@ -1058,6 +1288,6 @@
   })();
   </script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app-common.js?v=20261229c"></script>
+  <script src="app-common.js?v=20261229d"></script>
 </body>
 </html>

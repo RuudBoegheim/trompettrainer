@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trompet Grepen Trainer</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23facc15'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle'%3E🎺%3C/text%3E%3C/svg%3E">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -17,9 +18,36 @@
         ::-webkit-scrollbar-track { background: #1e293b; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        /* Terug-knop naar de hoofdpagina */
+        .tt-topbar {
+            position: sticky; top: 0; z-index: 60;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 16px;
+            background: rgba(15, 23, 42, .94);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(148, 163, 184, .22);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .tt-topbar a { text-decoration: none; }
+        .tt-brand { color: #cbd5e1; font-size: .84rem; font-weight: 700; letter-spacing: .01em; }
+        .tt-brand:hover { color: #fff; }
+        .tt-back {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 9px 15px; border-radius: 999px;
+            background: #facc15; color: #1e293b;
+            font-weight: 800; font-size: .86rem; line-height: 1;
+            box-shadow: 0 4px 14px rgba(250, 204, 21, .25);
+            white-space: nowrap;
+        }
+        .tt-back:hover { background: #fde047; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 overflow-x-hidden">
+    <div class="tt-topbar">
+        <a class="tt-brand" href="index.html">🎺 TrompetTrainer</a>
+        <a class="tt-back" href="index.html">← Terug naar Meespelen</a>
+    </div>
     <div id="root"></div>
 
     <script type="text/babel">
