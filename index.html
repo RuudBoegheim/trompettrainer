@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=20261226b">
+  <link rel="stylesheet" href="style.css?v=20261229a">
 </head>
 <body>
   <header class="topbar">
@@ -37,12 +37,15 @@
     <aside class="picker" aria-label="Kies een nummer">
       <div class="picker-head">
         <h1>Kies een nummer <small id="listCount"></small></h1>
+        <div class="book-row">
+          <select id="bookSelect" aria-label="Kies een boek of methode"></select>
+        </div>
         <div class="search-box">
           <span class="search-icon" aria-hidden="true">🔍</span>
-          <input id="searchInput" type="search" placeholder="Zoek op nummer of titel…" autocomplete="off" spellcheck="false" aria-label="Zoek een nummer">
+          <input id="searchInput" type="search" placeholder="Zoek in dit boek…" autocomplete="off" spellcheck="false" aria-label="Zoek een nummer">
           <span class="search-kbd" aria-hidden="true"><kbd>/</kbd></span>
         </div>
-        <div class="filter-row">
+        <div class="filter-row" id="lessonFilterRow">
           <select id="lessonFilter" aria-label="Filter op les"></select>
         </div>
         <div class="legend" aria-hidden="true">
@@ -132,7 +135,7 @@
     </section>
   </main>
 
-  <script src="data.js?v=20261226a"></script>
+  <script src="data.js?v=20261229a"></script>
   <script>
   (() => {
     'use strict';
@@ -148,11 +151,18 @@
     const STORE_KEY = 'trompetTrainer.meespelen.v1';
     const RATE_MIN = 0.5, RATE_MAX = 1.5, RATE_STEP = 0.05;
     const PRESETS = [0.5, 0.75, 1, 1.25, 1.5];
-    const ALL_TRACKS = [...DATA.tracks, ...DATA.extras];
+    const BOOKS = Array.isArray(DATA.books) ? DATA.books : [];
+    function getBookItems(book) {
+      if (!book) return [];
+      return book.kind === 'lessons' ? (book.lessons || []).flatMap((l) => l.items || []) : (book.items || []);
+    }
+    const ITEM_BY_KEY = new Map();
+    const BOOK_BY_ITEM = new Map();
+    BOOKS.forEach((book) => getBookItems(book).forEach((it) => { ITEM_BY_KEY.set(it.key, it); BOOK_BY_ITEM.set(it.key, book); }));
     const $ = (id) => document.getElementById(id);
 
     const els = {
-      listCount: $('listCount'), searchInput: $('searchInput'), lessonFilter: $('lessonFilter'), fileNotice: $('fileNotice'),
+      listCount: $('listCount'), bookSelect: $('bookSelect'), searchInput: $('searchInput'), lessonFilter: $('lessonFilter'), lessonFilterRow: $('lessonFilterRow'), fileNotice: $('fileNotice'),
       trackList: $('trackList'), nowBadge: $('nowBadge'), nowKicker: $('nowKicker'), nowTitle: $('nowTitle'), nowSub: $('nowSub'),
       sourceLabel: $('sourceLabel'), sourcePicker: $('sourcePicker'),
       videoWrap: $('videoWrap'), ytPlaceholder: $('ytPlaceholder'), ytFallback: $('ytFallback'), ytFallbackLink: $('ytFallbackLink'),
@@ -175,10 +185,12 @@
 
     // ---------- State ----------
     let state = {
-      trackKey: 't1', rate: 1, loop: false, sourceByTrack: {},
+      trackKey: '', bookId: '', lastItemByBook: {},
+      rate: 1, loop: false, sourceByTrack: {},
       query: '', lessonFilter: 'all',
     };
     let currentTrack = null;
+    let currentBookObj = null;
     let currentSources = [];
     let currentSource = null;
 
@@ -187,18 +199,31 @@
         const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
         if (raw && typeof raw === 'object') {
           if (typeof raw.trackKey === 'string') state.trackKey = raw.trackKey;
+          if (typeof raw.bookId === 'string') state.bookId = raw.bookId;
+          if (raw.lastItemByBook && typeof raw.lastItemByBook === 'object') state.lastItemByBook = raw.lastItemByBook;
           if (typeof raw.rate === 'number' && isFinite(raw.rate)) state.rate = raw.rate;
           if (typeof raw.loop === 'boolean') state.loop = raw.loop;
           if (raw.sourceByTrack && typeof raw.sourceByTrack === 'object') state.sourceByTrack = raw.sourceByTrack;
         }
       } catch (e) { /* localStorage niet beschikbaar */ }
-      if (!ALL_TRACKS.some((t) => t.key === state.trackKey)) state.trackKey = 't1';
+      let book = BOOKS.find((b) => b.id === state.bookId) || BOOKS[0] || null;
+      if (book) {
+        state.bookId = book.id;
+        if (ITEM_BY_KEY.has(state.trackKey)) {
+          const itemBook = BOOK_BY_ITEM.get(state.trackKey);
+          if (itemBook) state.bookId = itemBook.id;
+        } else {
+          const items = getBookItems(book);
+          state.trackKey = items.length ? items[0].key : '';
+        }
+      }
       state.rate = clamp(Math.round(state.rate / RATE_STEP) * RATE_STEP, RATE_MIN, RATE_MAX);
     }
     function safeSave() {
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify({
-          trackKey: state.trackKey, rate: state.rate, loop: state.loop, sourceByTrack: state.sourceByTrack,
+          trackKey: state.trackKey, bookId: state.bookId, lastItemByBook: state.lastItemByBook,
+          rate: state.rate, loop: state.loop, sourceByTrack: state.sourceByTrack,
         }));
       } catch (e) { /* niets */ }
     }
@@ -382,75 +407,122 @@
       if (hasFile) els.localFileName.textContent = localFileName;
     }
 
-    // ---------- Tracklijst ----------
-    function initLessonFilter() {
-      const opts = ['<option value="all">Alle nummers</option>'];
-      for (let i = 1; i <= 20; i++) opts.push(`<option value="${i}">Les ${i}</option>`);
-      opts.push('<option value="extra">Extra stukken</option>');
-      els.lessonFilter.innerHTML = opts.join('');
+    // ---------- Boeken, lessen en lijst ----------
+    function currentBook() { return BOOKS.find((b) => b.id === state.bookId) || BOOKS[0] || null; }
+
+    function updateLessonFilterOptions() {
+      const book = currentBook();
+      if (!book) return;
+      if (book.kind === 'lessons') {
+        els.lessonFilterRow.hidden = false;
+        const opts = ['<option value="all">Alle lessen</option>'];
+        (book.lessons || []).forEach((l) => opts.push(`<option value="${l.number}">${esc(l.title)}</option>`));
+        els.lessonFilter.innerHTML = opts.join('');
+        if (!(book.lessons || []).some((l) => String(l.number) === String(state.lessonFilter))) state.lessonFilter = 'all';
+        els.lessonFilter.value = state.lessonFilter;
+      } else {
+        els.lessonFilterRow.hidden = true;
+        els.lessonFilter.innerHTML = '<option value="all">Alles</option>';
+        state.lessonFilter = 'all';
+      }
+    }
+
+    function initBooks() {
+      els.bookSelect.innerHTML = BOOKS.map((b) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
+      els.bookSelect.value = state.bookId;
+      els.bookSelect.addEventListener('change', (e) => selectBook(e.target.value));
+    }
+
+    function selectBook(bookId) {
+      const book = BOOKS.find((b) => b.id === bookId);
+      if (!book) return;
+      state.bookId = bookId;
+      state.query = '';
+      els.searchInput.value = '';
+      state.lessonFilter = 'all';
+      updateLessonFilterOptions();
+      renderList();
+      els.trackList.scrollTop = 0;
+      const items = getBookItems(book);
+      let target = state.lastItemByBook[bookId];
+      if (!target || !items.some((it) => it.key === target)) target = items[0] && items[0].key;
+      if (target) selectTrack(target);
+      safeSave();
     }
 
     function getFilteredSections() {
+      const book = currentBook();
+      if (!book) return [];
       const q = norm(state.query.trim());
-      const f = state.lessonFilter;
       const exactNum = /^\d+$/.test(q) ? Number(q) : null;
-      const hls = DATA.tracks.filter((t) => {
-        if (f === 'extra') return false;
-        if (f !== 'all' && t.lesson !== Number(f)) return false;
+      const matches = (t) => {
         if (!q) return true;
-        if (exactNum !== null) return t.number === exactNum;
-        return norm([t.number, t.title, t.titleEn || ''].join(' ')).includes(q);
-      });
-      const extras = DATA.extras.filter((t) => {
-        if (f !== 'all' && f !== 'extra') return false;
-        if (!q) return true;
-        if (exactNum !== null) return false;
-        const hay = [t.title, t.subtitle, t.kicker,
-          ...t.groups.flatMap((g) => g.items.map((it) => it.label + ' ' + it.channel + ' ' + it.note))].join(' ');
-        return norm(hay).includes(q);
-      });
-      return { hls, extras };
+        if (exactNum !== null) return t.type === 'track' && !t.bonus && t.number === exactNum;
+        const parts = [t.title, t.titleEn || '', t.kindLabel || ''];
+        if (t.type === 'multi') {
+          parts.push(t.subtitle || '', t.kicker || '',
+            ...(t.groups || []).flatMap((g) => (g.items || []).map((it) => it.label + ' ' + it.channel + ' ' + it.note)));
+        }
+        return norm(parts.join(' ')).includes(q);
+      };
+      if (book.kind === 'lessons') {
+        const sections = [];
+        (book.lessons || []).forEach((lesson) => {
+          if (state.lessonFilter !== 'all' && String(lesson.number) !== String(state.lessonFilter)) return;
+          const items = (lesson.items || []).filter(matches);
+          if (items.length) sections.push({ title: lesson.title, items });
+        });
+        return sections;
+      }
+      const items = (book.items || []).filter(matches);
+      return items.length ? [{ title: '', items }] : [];
     }
 
     function sourceDots(t) {
-      return SOURCE_ORDER.filter((k) => t.sources[k]).map((k) =>
+      return SOURCE_ORDER.filter((k) => t.sources && t.sources[k]).map((k) =>
         `<i class="dot" style="background:${DATA.sources[k].color}" title="${esc(DATA.sources[k].title)}"></i>`).join('');
     }
 
     function trackItemHtml(t) {
       const active = t.key === state.trackKey;
-      const cls = 'track-item' + (t.type === 'extra' ? ' extra' : '') + (active ? ' active' : '');
-      if (t.type === 'hls') {
-        const hasVideo = SOURCE_ORDER.some((k) => t.sources[k]);
-        const meta = hasVideo
-          ? `<span class="dots">${sourceDots(t)}</span><span>Les ${t.lesson}</span>`
-          : `<span>Les ${t.lesson} · alleen lokaal</span>`;
-        return `<button type="button" class="${cls}" data-track-key="${t.key}" role="option" aria-selected="${active}" title="${esc(t.title)}">
-          <span class="track-num">${t.number}</span>
-          <span class="track-main"><span class="track-title">${esc(t.title)}</span><span class="track-meta">${meta}</span></span>
-        </button>`;
+      let cls = 'track-item';
+      if (t.type === 'multi') cls += ' extra';
+      else if (t.bonus) cls += ' bonus';
+      if (active) cls += ' active';
+      let badge;
+      let meta;
+      let titleAttr = t.title;
+      if (t.type === 'multi') {
+        badge = t.badge || '★';
+        meta = '<span>Extra stuk</span>';
+      } else if (t.bonus) {
+        badge = t.badge || '♪';
+        meta = `<span class="dots">${sourceDots(t)}</span><span>${esc(t.kindLabel || 'Extra stuk')}</span>`;
+        titleAttr = `${t.title} — ${t.kindLabel || 'extra stuk'} (Arno Roesems, altsaxofoon)`;
+      } else {
+        badge = t.number;
+        const hasVideo = SOURCE_ORDER.some((k) => t.sources && t.sources[k]);
+        meta = hasVideo ? `<span class="dots">${sourceDots(t)}</span>` : '<span>alleen lokaal</span>';
       }
-      return `<button type="button" class="${cls}" data-track-key="${t.key}" role="option" aria-selected="${active}" title="${esc(t.title)}">
-        <span class="track-num">${t.badge}</span>
-        <span class="track-main"><span class="track-title">${esc(t.title)}</span><span class="track-meta"><span>Extra stuk</span></span></span>
+      return `<button type="button" class="${cls}" data-track-key="${esc(t.key)}" role="option" aria-selected="${active}" title="${esc(titleAttr)}">
+        <span class="track-num">${esc(String(badge))}</span>
+        <span class="track-main"><span class="track-title">${esc(t.title)}</span><span class="track-meta">${meta}</span></span>
       </button>`;
     }
 
     function renderList() {
-      const { hls, extras } = getFilteredSections();
+      const sections = getFilteredSections();
       let html = '';
-      const total = hls.length + extras.length;
-      if (hls.length) {
-        html += `<div class="list-label">Horen, lezen &amp; spelen 1 · ${hls.length}</div>` + hls.map(trackItemHtml).join('');
-      }
-      if (extras.length) {
-        html += `<div class="list-label">Extra stukken · ${extras.length}</div>` + extras.map(trackItemHtml).join('');
-      }
-      if (!total) {
-        html = '<div class="empty-list">Geen nummers gevonden.<br>Probeer een ander nummer, een andere titel of een ander filter.</div>';
-      }
+      let total = 0;
+      sections.forEach((sec) => {
+        total += sec.items.length;
+        if (sec.title) html += `<div class="list-label">${esc(sec.title)} <span class="list-label-count">${sec.items.length}</span></div>`;
+        html += sec.items.map(trackItemHtml).join('');
+      });
+      if (!total) html = '<div class="empty-list">Geen nummers gevonden.<br>Probeer een ander nummer, een andere titel of een ander filter.</div>';
       els.trackList.innerHTML = html;
-      els.listCount.textContent = `${total} van ${ALL_TRACKS.length}`;
+      const book = currentBook();
+      els.listCount.textContent = `${total} van ${book ? getBookItems(book).length : 0}`;
     }
 
     function scrollActiveIntoView() {
@@ -469,7 +541,7 @@
     // ---------- Bronnen ----------
     function buildSources(track) {
       const arr = [];
-      if (track.type === 'hls') {
+      if (track.type === 'track') {
         SOURCE_ORDER.forEach((k) => {
           const s = track.sources[k];
           if (!s) return;
@@ -480,7 +552,7 @@
           });
         });
       } else {
-        track.groups.forEach((g) => g.items.forEach((it) => {
+        (track.groups || []).forEach((g) => (g.items || []).forEach((it) => {
           arr.push({
             id: it.id, type: 'youtube', videoId: it.videoId, label: it.label, channel: it.channel,
             duration: it.dur || '', note: it.note || '', group: g.title, title: it.label,
@@ -492,14 +564,22 @@
     }
 
     function selectTrack(key, opts = {}) {
-      const track = ALL_TRACKS.find((t) => t.key === key);
+      const track = ITEM_BY_KEY.get(key);
       if (!track) return;
       if (currentTrack && currentTrack.key === key && !opts.force) return;
+      const book = BOOK_BY_ITEM.get(key) || currentBook();
       const trackChanged = !!currentTrack && currentTrack.key !== key;
       stopPlayback();
       if (trackChanged) clearLocalFile();
+      if (book && state.bookId !== book.id) {
+        state.bookId = book.id;
+        els.bookSelect.value = book.id;
+        updateLessonFilterOptions();
+      }
       state.trackKey = key;
+      if (book) state.lastItemByBook[book.id] = key;
       currentTrack = track;
+      currentBookObj = book;
       currentSources = buildSources(track);
       const saved = state.sourceByTrack[key];
       currentSource = currentSources.find((s) => s.id === saved) || currentSources[0];
@@ -527,17 +607,28 @@
 
     function renderNow() {
       const t = currentTrack;
-      els.nowBadge.textContent = t.type === 'hls' ? t.number : t.badge;
-      els.nowBadge.classList.toggle('extra', t.type === 'extra');
-      els.nowTitle.textContent = t.title;
-      if (t.type === 'hls') {
-        els.nowKicker.textContent = `Les ${t.lesson} · Horen, lezen & spelen 1`;
-        els.nowSub.hidden = true;
-        els.nowSub.innerHTML = '';
+      const bookTitle = currentBookObj ? currentBookObj.title : '';
+      els.nowBadge.classList.remove('extra', 'bonus');
+      if (t.type === 'track') {
+        els.nowBadge.textContent = t.bonus ? (t.badge || '♪') : t.number;
+        els.nowTitle.textContent = t.title;
+        if (t.bonus) {
+          els.nowBadge.classList.add('bonus');
+          els.nowKicker.textContent = `Les ${t.lesson} · ${t.kindLabel || 'Extra stuk'} · bonus (sax)`;
+          els.nowSub.hidden = false;
+          els.nowSub.textContent = 'Bonusmateriaal bij de les · gespeeld op altsaxofoon (geen trompet)';
+        } else {
+          els.nowKicker.textContent = `${t.lesson ? `Les ${t.lesson} · ` : ''}${bookTitle}`;
+          els.nowSub.hidden = true;
+          els.nowSub.textContent = '';
+        }
       } else {
-        els.nowKicker.textContent = t.kicker;
+        els.nowBadge.textContent = t.badge || '★';
+        els.nowBadge.classList.add('extra');
+        els.nowKicker.textContent = t.kicker || '';
+        els.nowTitle.textContent = t.title;
         els.nowSub.hidden = false;
-        els.nowSub.innerHTML = `${esc(t.subtitle)} · <a href="${esc(t.productUrl)}" target="_blank" rel="noopener">${esc(t.linkLabel || 'productpagina')} ↗</a>`;
+        els.nowSub.innerHTML = `${esc(t.subtitle || '')}${t.productUrl ? ` · <a href="${esc(t.productUrl)}" target="_blank" rel="noopener">${esc(t.linkLabel || 'productpagina')} ↗</a>` : ''}`;
       }
     }
 
@@ -545,7 +636,7 @@
       let html = '';
       const local = currentSources.find((s) => s.type === 'local');
       const localBtn = `<button type="button" class="source-tab local${local && currentSource.id === local.id ? ' active' : ''}" data-source-id="local"><span aria-hidden="true">🎵</span><span>${esc(local.label)}</span><span class="lang">${esc(local.lang)}</span></button>`;
-      if (currentTrack.type === 'hls') {
+      if (currentTrack.type === 'track') {
         const tabs = currentSources.filter((s) => s.type === 'youtube').map((s) =>
           `<button type="button" class="source-tab${s.id === currentSource.id ? ' active' : ''}" data-source-id="${esc(s.id)}" title="${esc(s.title)}"><span aria-hidden="true">▶</span><span>${esc(s.label)}</span><span class="lang">${esc(s.lang)}</span></button>`);
         tabs.push(localBtn);
@@ -567,7 +658,7 @@
         els.sourceLabel.textContent = 'Kies een video of lokaal bestand';
       }
       let hint = '';
-      if (currentTrack.type === 'hls') {
+      if (currentTrack.type === 'track' && !currentTrack.bonus) {
         const videoCount = currentSources.filter((s) => s.type === 'youtube').length;
         if (!currentSources.some((s) => s.id === 'arno')) {
           hint = videoCount === 0
@@ -581,7 +672,7 @@
     function renderSourceInfo() {
       let html = '';
       if (currentSource.type === 'youtube') {
-        if (currentTrack.type === 'hls') {
+        if (currentTrack.type === 'track') {
           const meta = DATA.sources[currentSource.id];
           const who = meta.instrument || meta.lang;
           html = `<strong>${esc(meta.label)}</strong>${who ? ' · ' + esc(who) : ''} — video: “${esc(currentSource.title)}”${currentSource.duration ? ' · ' + esc(currentSource.duration) : ''}`;
@@ -590,7 +681,7 @@
         }
       } else {
         const hasVideo = currentSources.some((s) => s.type === 'youtube');
-        if (currentTrack.type === 'hls' && !hasVideo) {
+        if (currentTrack.type === 'track' && !hasVideo) {
           html = `Voor dit nummer (<strong>${esc(currentTrack.title)}</strong>) is geen video gevonden. Kies een lokaal audiobestand (bijv. je gedownloade MyLibrary-track) of gebruik de officiële audio.`;
         } else {
           html = 'Lokaal audiobestand — kies een mp3, m4a of wav van dit nummer. Het bestand blijft op dit apparaat en wordt niet geüpload.';
@@ -806,8 +897,8 @@
 
     // ---------- Navigatie ----------
     function stepTrack(dir) {
-      const { hls, extras } = getFilteredSections();
-      const visible = [...hls, ...extras].map((t) => t.key);
+      const sections = getFilteredSections();
+      const visible = sections.flatMap((s) => s.items.map((it) => it.key));
       if (!visible.length) return;
       let idx = visible.indexOf(state.trackKey);
       if (idx === -1) idx = dir > 0 ? -1 : 0;
@@ -816,10 +907,10 @@
 
     // ---------- Init ----------
     function init() {
-      // Les-filter
-      initLessonFilter();
+      // Boeken / lessen
       loadState();
-      els.lessonFilter.value = 'all';
+      initBooks();
+      updateLessonFilterOptions();
       if (IS_FILE && els.fileNotice) els.fileNotice.hidden = false;
 
       // Tempo presets
@@ -834,8 +925,9 @@
       els.lessonFilter.addEventListener('change', (e) => {
         state.lessonFilter = e.target.value;
         renderList();
-        const activeEl = els.trackList.querySelector('.track-item.active');
-        if (activeEl) activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const visible = getFilteredSections().flatMap((s) => s.items.map((it) => it.key));
+        if (visible.length && !visible.includes(state.trackKey)) selectTrack(visible[0]);
+        else if (visible.length) scrollActiveIntoView();
         else els.trackList.scrollTop = 0;
       });
       els.trackList.addEventListener('click', (e) => {
@@ -926,13 +1018,13 @@
       updateRateUI();
       updateLoopButton();
       renderLocalPanel();
-      selectTrack(state.trackKey, { force: true });
+      if (state.trackKey && ITEM_BY_KEY.has(state.trackKey)) selectTrack(state.trackKey, { force: true });
     }
 
     init();
   })();
   </script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app-common.js?v=20261226a"></script>
+  <script src="app-common.js?v=20261229a"></script>
 </body>
 </html>

@@ -213,6 +213,21 @@ kbd {
 }
 .picker-head h1 small { color: var(--muted-2); font-weight: 600; font-size: .72rem; }
 
+.book-row { margin-bottom: 9px; }
+.book-row select {
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(250, 204, 21, .13), rgba(250, 204, 21, .04)), #0a1427;
+  border: 1px solid rgba(250, 204, 21, .45);
+  color: #fef9c3;
+  font-weight: 750;
+  font-size: .9rem;
+  outline: none;
+  cursor: pointer;
+}
+.book-row select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(250, 204, 21, .15); }
+
 .search-box { position: relative; }
 .search-box input {
   width: 100%;
@@ -269,6 +284,18 @@ kbd {
   color: var(--muted-2);
   font-weight: 750;
   padding: 12px 10px 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.list-label-count {
+  font-size: .64rem;
+  letter-spacing: 0;
+  color: var(--muted);
+  background: rgba(148, 163, 184, .12);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-weight: 700;
 }
 .track-item {
   width: 100%;
@@ -304,6 +331,10 @@ kbd {
 .track-item.active .track-num { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 .track-item.extra .track-num { background: rgba(56, 189, 248, .14); color: #7dd3fc; border-color: rgba(56, 189, 248, .3); }
 .track-item.extra.active .track-num { background: #38bdf8; color: #082f49; border-color: transparent; }
+.track-item.bonus .track-num { background: rgba(167, 139, 250, .15); color: #c4b5fd; border-color: rgba(167, 139, 250, .35); font-size: 1rem; }
+.track-item.bonus.active .track-num { background: #a78bfa; color: #1e1b4b; border-color: transparent; }
+.track-item.bonus .track-title { font-weight: 600; color: #ede9fe; }
+.track-item.bonus .track-meta { color: #a5b4fc; }
 .track-main { min-width: 0; flex: 1; }
 .track-title { display: block; font-size: .89rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track-meta { font-size: .71rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 1px; min-height: 15px; }
@@ -334,6 +365,7 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 .now-badge.extra { background: linear-gradient(145deg, #7dd3fc, #38bdf8); color: #082f49; font-size: 1.45rem; }
+.now-badge.bonus { background: linear-gradient(145deg, #c4b5fd, #8b5cf6); color: #1e1b4b; font-size: 1.45rem; }
 .now-text { min-width: 0; }
 .kicker { margin: 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-weight: 750; }
 #nowTitle { margin: 2px 0 0; font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 820; }
