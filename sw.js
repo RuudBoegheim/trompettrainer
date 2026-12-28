@@ -3,7 +3,7 @@
      GitHub Pages zijn direct zichtbaar bij openen/verversen zonder handmatige cache-busting.
    - Offline: valt terug op de laatst opgeslagen versie in de cache.
    - Verzoeken naar andere sites (YouTube, enz.) worden niet onderschept. */
-const CACHE = 'trompettrainer-2026-12-29b';
+const CACHE = 'trompettrainer-2026-12-29c';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

@@ -4182,7 +4182,8 @@ window.TRUMPET_DATA = {
             }
           ]
         }
-      ]
+      ],
+      "mylibrary": true
     },
     {
       "id": "hls2",
@@ -6313,7 +6314,8 @@ window.TRUMPET_DATA = {
             "arno": null
           }
         }
-      ]
+      ],
+      "mylibrary": true
     },
     {
       "id": "hls3",
@@ -8552,7 +8554,8 @@ window.TRUMPET_DATA = {
             "arno": null
           }
         }
-      ]
+      ],
+      "mylibrary": true
     },
     {
       "id": "hlsBekende",
@@ -8561,6 +8564,8 @@ window.TRUMPET_DATA = {
       "subtitle": "De Haske · Jaap Kastelein & Michiel Oldenkamp · 60+ liedjes (hier 13 bekende titels, vanaf les 2)",
       "productUrl": "https://www.broekmans.com/nl/bladmuziek/horen-lezen-spelen-vol1-bekende-liedjes-trompet-bugel-bariton-euphonium-g-sleutel-132031",
       "linkLabel": "Boek bij Broekmans & Van Poppel",
+      "mylibrary": false,
+      "localNote": "<strong>Horen, lezen &amp; spelen · De Bekende Liedjes</strong> is een los speelboek zonder officiële online audio of meespeel-cd. MyLibrary is hier dus niet van toepassing. Gebruik een videotab, de bladmuziek uit het boek of kies een eigen opname/begeleiding als lokaal bestand.",
       "items": [
         {
           "key": "hls-bekende-1",
@@ -8912,6 +8917,8 @@ window.TRUMPET_DATA = {
       "subtitle": "Nij Talint Orkest · instructievideo's en meespeeltracks trompet",
       "productUrl": "https://nieuwtalentorkest.nl/meespelen-met-je-instrument/trompet/",
       "linkLabel": "Officiële Nij Talint-pagina",
+      "mylibrary": false,
+      "localNote": "<strong>Leren spelen op je trompet</strong> (Nij Talint Orkest) gebruikt geen MyLibrary. Alle uitlegvideo's, meespeeltracks en stemmen staan gratis op de <a href=\"https://nieuwtalentorkest.nl/meespelen-met-je-instrument/trompet/\" target=\"_blank\" rel=\"noopener\">officiële Nij Talint-pagina</a> en op YouTube. Een eigen opname kun je hieronder als lokaal bestand kiezen.",
       "lessons": [
         {
           "id": "nto-les-0",
@@ -10672,7 +10679,9 @@ window.TRUMPET_DATA = {
             }
           ]
         }
-      ]
+      ],
+      "mylibrary": false,
+      "localNote": "<strong>Extra stukken</strong> komen uit aparte uitgaven (Film Favorites en Waltz No. 2). MyLibrary is hier niet standaard van toepassing. Gebruik een video of kies een eigen opname/begeleiding als lokaal bestand."
     }
   ],
   "musescore": {

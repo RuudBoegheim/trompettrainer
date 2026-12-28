@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=20261229b">
+  <link rel="stylesheet" href="style.css?v=20261229c">
 </head>
 <body>
   <header class="topbar">
@@ -79,7 +79,7 @@
           </div>
         </div>
         <div class="local-panel" id="localPanel" hidden>
-          <div class="mylib-helper">
+          <div class="mylib-helper" id="mylibHelper" hidden>
             <div class="mylib-head"><span aria-hidden="true">🔑</span> Officiële audio via MyLibrary</div>
             <p class="mylib-text">Gebruik je <strong>eigen code uit het boek</strong> op de officiële site van Hal Leonard. De code blijft alleen op dit apparaat; de app opent de site en kopieert je code.</p>
             <div class="mylib-row">
@@ -89,6 +89,7 @@
             <p class="mylib-status" id="mylibStatus" aria-live="polite"></p>
             <p class="mylib-note">Download daar je track (voor eigen gebruik) en kies hieronder <strong>Kies of sleep een audiobestand</strong>.</p>
           </div>
+          <p class="local-booknote" id="localBookNote" hidden></p>
           <label class="dropzone" id="dropzone" for="localFile" tabindex="0" role="button">
             <span class="dz-icon" aria-hidden="true">🎵</span>
             <strong>Kies of sleep een audiobestand</strong>
@@ -129,7 +130,7 @@
     </section>
   </main>
 
-  <script src="data.js?v=20261229b"></script>
+  <script src="data.js?v=20261229c"></script>
   <script>
   (() => {
     'use strict';
@@ -163,6 +164,7 @@
       ytFallbackTitle: $('ytFallbackTitle'), ytFallbackText: $('ytFallbackText'),
       localPanel: $('localPanel'), dropzone: $('dropzone'), localFile: $('localFile'), localLoaded: $('localLoaded'),
       localFileName: $('localFileName'), clearLocalBtn: $('clearLocalBtn'), localAudio: $('localAudio'),
+      mylibHelper: $('mylibHelper'), localBookNote: $('localBookNote'),
       mylibCode: $('mylibCode'), mylibOpen: $('mylibOpen'), mylibStatus: $('mylibStatus'),
       playBtn: $('playBtn'), restartBtn: $('restartBtn'), loopBtn: $('loopBtn'), ytLink: $('ytLink'),
       rateVal: $('rateVal'), rateSub: $('rateSub'), rateSlider: $('rateSlider'), ratePresets: $('ratePresets'), snapNote: $('snapNote'),
@@ -394,11 +396,23 @@
       updatePlayButton();
     }
 
+    function bookUsesMylib(book) {
+      return !!(book && book.mylibrary === true);
+    }
+
     function renderLocalPanel() {
       const hasFile = !!localFileName;
       els.dropzone.hidden = hasFile;
       els.localLoaded.hidden = !hasFile;
       if (hasFile) els.localFileName.textContent = localFileName;
+      const book = currentBookObj || currentBook();
+      const usesMylib = bookUsesMylib(book);
+      if (els.mylibHelper) els.mylibHelper.hidden = !usesMylib;
+      if (els.localBookNote) {
+        const note = !usesMylib && book && book.localNote ? book.localNote : '';
+        els.localBookNote.hidden = !note;
+        els.localBookNote.innerHTML = note;
+      }
     }
 
     // ---------- Boeken, lessen en lijst ----------
@@ -675,7 +689,7 @@
       if (currentTrack.type === 'track' && !currentTrack.bonus) {
         const videoCount = currentSources.filter((s) => s.type === 'youtube').length;
         if (videoCount === 0) {
-          hint = 'Voor dit nummer is geen video gevonden. Kies een lokaal audiobestand of gebruik de officiële audio / bladmuziek.';
+          hint = 'Voor dit nummer is geen video gevonden. Kies een lokaal audiobestand of raadpleeg de bladmuziek.';
         } else if (currentBookObj && currentBookObj.id === 'hls1' && !currentSources.some((s) => s.id === 'arno')) {
           hint = 'Arno Roesems (altsaxofoon) heeft voor dit nummer geen video.';
         }
@@ -698,7 +712,10 @@
       } else {
         const hasVideo = currentSources.some((s) => s.type === 'youtube');
         if (currentTrack.type === 'track' && !hasVideo) {
-          html = `Voor dit nummer (<strong>${esc(currentTrack.title)}</strong>) is geen video gevonden. Kies een lokaal audiobestand (bijv. je gedownloade MyLibrary-track) of gebruik de officiële audio.`;
+          const viaMylib = bookUsesMylib(currentBookObj || currentBook());
+          html = viaMylib
+            ? `Voor dit nummer (<strong>${esc(currentTrack.title)}</strong>) is geen video gevonden. Kies een lokaal audiobestand (bijv. je gedownloade MyLibrary-track) of gebruik de officiële audio.`
+            : `Voor dit nummer (<strong>${esc(currentTrack.title)}</strong>) is geen video gevonden. Kies een lokaal audiobestand (mp3, m4a of wav) als je een opname of begeleiding hebt.`;
         } else {
           html = 'Lokaal audiobestand — kies een mp3, m4a of wav van dit nummer. Het bestand blijft op dit apparaat en wordt niet geüpload.';
         }
@@ -1041,6 +1058,6 @@
   })();
   </script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app-common.js?v=20261229b"></script>
+  <script src="app-common.js?v=20261229c"></script>
 </body>
 </html>

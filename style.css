@@ -522,6 +522,18 @@ kbd {
 .mylib-status { margin: 0; font-size: .74rem; color: #c4b5fd; line-height: 1.45; min-height: 1.1em; }
 .mylib-note { margin: 0; font-size: .73rem; color: var(--muted-2); line-height: 1.45; }
 .mylib-note strong { color: var(--muted); font-weight: 650; }
+.local-booknote {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(148, 163, 184, .07);
+  font-size: .77rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.local-booknote strong { color: #e2e8f0; font-weight: 650; }
+.local-booknote a { color: #7dd3fc; }
 
 /* Bediening */
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 13px; }
