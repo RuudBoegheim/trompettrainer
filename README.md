@@ -103,9 +103,9 @@ Heb je toestemming om de opnamen te delen (bijv. eigen opnamen of materiaal van 
 
 ## Meespelen (`index.html`)
 
-- **Boek kiezen:** bovenin kies je het boek/de methode: **Horen, lezen & spelen 1**, **Horen, lezen & spelen 2**, **Horen, lezen & spelen 3** of **Extra stukken** (Pirates of the Caribbean, Waltz No. 2). Nieuwe boeken komen hier automatisch bij zodra ze in `data.js` staan (zie hieronder).
-- **Snel kiezen:** typ een nummer of titel in het zoekveld (sneltoets `/`), of filter binnen het boek op les (alleen bij deel 1). De lijst toont de tracks per les (deel 1) of op tracknummer in boekvolgorde (deel 2 en 3).
-- **Bronnen:** per nummer zie je welke video's er zijn: VanLent Music (NL), Gerard Viet (NL), Alex Ricart (ES), Donna Trumpet (FR) en **Arno Roesems (altsaxofoon, bonus — geen trompet)**. Voor de extra stukken staan de video's gegroepeerd (Pirates of the Caribbean, Waltz No. 2).
+- **Boek kiezen:** bovenin kies je het boek/de methode: **Horen, lezen & spelen 1**, **Horen, lezen & spelen 2**, **Horen, lezen & spelen 3**, **HLS 1 · De Bekende Liedjes**, **Leren spelen op je trompet · Nij Talint** of **Extra stukken** (Pirates of the Caribbean, Waltz No. 2). Nieuwe boeken komen hier automatisch bij zodra ze in `data.js` staan (zie hieronder); de kleurenlegenda onder het boekkeuzemenu vult zich ook automatisch.
+- **Snel kiezen:** typ een nummer of titel in het zoekveld (sneltoets `/`), of filter binnen het boek op les (deel 1 en Nij Talint). De lijst toont de tracks per les (deel 1 en Nij Talint) of op tracknummer in boekvolgorde (deel 2, deel 3 en Bekende Liedjes).
+- **Bronnen:** per nummer zie je welke video's er zijn: VanLent Music (NL), Gerard Viet (NL), Alex Ricart (ES), Donna Trumpet (FR), **Arno Roesems (altsaxofoon, bonus — geen trompet)**, **YouTube (bekende liedjes)** en **Nij Talint Orkest**. Een nummer kan meerdere video's binnen dezelfde bron hebben (bijv. instructievideo + meespeeltrack trompet + meespeeltrack allen); die verschijnen als aparte tabbladen. Voor de extra stukken staan de video's gegroepeerd (Pirates of the Caribbean, Waltz No. 2).
 - **Deel 2 (71 tracks) en deel 3 (97 tracks):**
   - **Deel 2:** Gerard Viet (NL, 50 tracks), Alex Ricart (ES, 68 tracks) en Donna Trumpet (FR, 51 tracks). Alleen de tracks 39–41 (*Raad de maat*) hebben geen video (alleen lokaal audiobestand).
   - **Deel 3:** Alex Ricart (ES, 81 tracks) en Donna Trumpet (FR, 16 tracks). Geen video voor de tracks 13–15 (*Majeur of mineur*), 84 (*Sailor's Dance*) en 86–97 (schrijf-/intervaloefeningen); die hebben wel de officiële tracktitel en werken met een lokaal audiobestand.
@@ -114,6 +114,8 @@ Heb je toestemming om de opnamen te delen (bijv. eigen opnamen of materiaal van 
 - **Arno Roesems (SAX):** zijn video's zijn voor **altsaxofoon** ingespeeld (Es-instrument). Ze zijn handig als melodie-/structuurvoorbeeld en voor de duetten en extra lesstukken, maar niet om zonder meer op trompet mee te spelen (andere klinkende toonhoogte).
   - Bij de nummers waarvan hij een video heeft staat hij als bronknop **Arno Roesems SAX**.
   - Zijn **29 extra lesvideo's** (duetten, klapduetten, echo- en paginavoorbeelden, extra stukken) zijn **geïntegreerd in de lessen waar ze bij horen**, in de volgorde van Arno's HLS1-playlist. Ze hebben een paars **♪**-nummer en een label als *Duet*, *Klapduet* of *Extra stuk*, en staan tussen de tracks in (bijv. Les 3: 17 → 18 → 19 → 20 → ♪ Klapduet → 21 → 22 → ♪ Samen en alleen).
+- **HLS 1 · De Bekende Liedjes** (De Haske, Jaap Kastelein & Michiel Oldenkamp, DHP 0991608-401, vanaf les 2): meer dan zestig bekende melodieën in oplopende moeilijkheidsgraad. De volledige inhoudsopgave is online niet integraal beschikbaar; de app bevat de **13 bevestigde titels** uit de productpagina van Broekmans & Van Poppel (in boekvolgorde), met link naar dat boek. Waar mogelijk staan trompet-play-alongs (o.a. Koperblazen Nederland, Trumpet Covers, Trumpet Praise, The Brass Works Studio); bij *In de maneschijn*, *Roodkapje*, *De zilvervloot* en *Tiritomba* is de video een melodie-/koperreferentie (met label en uitleg), en bij *Wel Annemarieke* en *Zo gaat de molen* is tot nu toe geen video gevonden (alleen lokaal bestand / officiële audio). Deel je een foto van de volledige inhoudsopgave, dan kunnen de overige liedjes worden toegevoegd.
+- **Leren spelen op je trompet · Nij Talint Orkest** (officiële site `nieuwtalentorkest.nl`, eerder `nijtalintorkest.nl`): alle **106 video's** van de trompetpagina en het instructievideo-overzicht, verdeeld over *Start · Uitlegvideo trompet* en de oefeningen **NT 1.1 t/m NT 6.4** (7 lessen, 32 items). Per oefening kies je de **Instructievideo**, de **Meespeeltrack trompet** en waar aanwezig ook de volledige/meerstemmige **meespeeltracks** (allen, stem 1–4, deel 1–3, enzovoort). De app host zelf geen video of audio; alles opent via YouTube of een lokaal bestand.
 - **Tempo:** schuif van 0,50× tot 1,50× of kies een preset (0,5 · 0,75 · 1 · 1,25 · 1,5×).
   - Bij **YouTube** gebruikt de app de dichtstbijzijnde snelheid die YouTube aanbiedt (meestal 0,25-stappen); dat staat er dan bij.
   - Bij een **lokaal audiobestand** werkt elke 0,05-stap en blijft de toonhoogte behouden (pitch-correct).
@@ -137,7 +139,8 @@ Heb je toestemming om de opnamen te delen (bijv. eigen opnamen of materiaal van 
 
 ```
 window.TRUMPET_DATA = {
-  sources: { vanlent: {...}, viet: {...}, alex: {...}, donna: {...}, arno: {...} },
+  sources: { vanlent: {...}, viet: {...}, alex: {...}, donna: {...}, arno: {...},
+             bekende: {...}, nto: {...} },
   books: [
     {
       id: "hls1", kind: "lessons",
@@ -172,7 +175,8 @@ window.TRUMPET_DATA = {
     ```
     Een bonusitem van Arno heeft `bonus: true`, `number: null`, `badge: "♪"`, `kindLabel: "Duet" | "Klapduet" | "Extra stuk"` en alleen `sources.arno`. De `key` moet uniek zijn (bijv. `"x-<youtube-id>"`).
   - `type: "multi"` – een extra stuk met meerdere video's in `groups[]` (zoals Pirates/Waltz): `{ key, type: "multi", badge: "★", kicker, title, subtitle, productUrl, linkLabel, groups: [{ title, items: [{ id, videoId, label, channel, dur, note }] }] }`.
-- **`sources`**: gedeelde brondefinities met `label`, `lang`, `instrument`, `color`, `title` (tooltip). Een nieuw boek kan dezelfde bronnen gebruiken; een nieuwe bron voeg je bovenaan toe.
+- **`sources`**: gedeelde brondefinities met `label`, `lang`, `instrument`, `color`, `legend` (korte naam in de legenda) en `title` (tooltip). Een nieuw boek kan dezelfde bronnen gebruiken; een nieuwe bron voeg je toe en neem de key op in `SOURCE_ORDER` in `index.html`.
+- **Meerdere video's bij één bron:** `sources.<key>` mag óf één video-object zijn óf een array van video-objecten met eigen `label`, `channel`, `title`, `duration` en optioneel `note`. De app maakt daar aparte bronknoppen van (bijv. *Instructievideo* en *Meespeeltrack trompet* bij Nij Talint). Boeken kunnen bovendien een `productUrl` en `linkLabel` hebben voor een link naar de officiële pagina in de speler.
 
 ### Een nieuw lesboek toevoegen
 

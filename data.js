@@ -1,4 +1,4 @@
-/* Automatisch gegenereerd uit horen-lezen-spelen-1-trompet-data.json + Arno Roesems (deel 1) + Gerard Viet/Alex Ricart/Donna Trumpet (deel 2 & 3) + tracktitels Muziekcentrum Schimmel (29-12-2026).
+/* Automatisch gegenereerd uit horen-lezen-spelen-1-trompet-data.json + Arno Roesems (deel 1) + Gerard Viet/Alex Ricart/Donna Trumpet (deel 2 & 3) + tracktitels Muziekcentrum Schimmel + HLS 1 De Bekende Liedjes (Broekmans/YouTube) + Nij Talint Orkest (nieuwtalentorkest.nl) (29-12-2026).
    Structuur: books[] -> (lessons[] -> items[]) of items[]; zie README.md. */
 window.TRUMPET_DATA = {
   "generatedAt": "2026-12-29",
@@ -13,35 +13,56 @@ window.TRUMPET_DATA = {
       "lang": "NL",
       "instrument": "trompet",
       "color": "#facc15",
-      "title": "VanLent Music (Roy van Lent) – Nederlands, trompet"
+      "title": "VanLent Music (Roy van Lent) – Nederlands, trompet",
+      "legend": "VanLent"
     },
     "viet": {
       "label": "Gerard Viet",
       "lang": "NL",
       "instrument": "trompet",
       "color": "#f472b6",
-      "title": "Gerard Viet – Nederlands, trompet"
+      "title": "Gerard Viet – Nederlands, trompet",
+      "legend": "Gerard Viet"
     },
     "alex": {
       "label": "Alex Ricart",
       "lang": "ES",
       "instrument": "trompeta",
       "color": "#38bdf8",
-      "title": "Alex Ricart – Spaans, trompeta"
+      "title": "Alex Ricart – Spaans, trompeta",
+      "legend": "Alex Ricart"
     },
     "donna": {
       "label": "Donna Trumpet",
       "lang": "FR",
       "instrument": "trompette",
       "color": "#34d399",
-      "title": "Donna Trumpet – Frans, trompette"
+      "title": "Donna Trumpet – Frans, trompette",
+      "legend": "Donna Trumpet"
     },
     "arno": {
       "label": "Arno Roesems",
       "lang": "SAX",
       "instrument": "altsaxofoon (bonus, geen trompet)",
       "color": "#a78bfa",
-      "title": "Arno Roesems – Nederlands, altsaxofoon (bonus, geen trompet)"
+      "title": "Arno Roesems – Nederlands, altsaxofoon (bonus, geen trompet)",
+      "legend": "Arno Roesems (sax)"
+    },
+    "nto": {
+      "label": "Nij Talint Orkest",
+      "lang": "NL",
+      "instrument": "trompet · instructievideo en meespeeltrack",
+      "color": "#fb923c",
+      "legend": "Nij Talint Orkest",
+      "title": "Nij Talint Orkest — officiële instructievideo's en meespeeltracks"
+    },
+    "bekende": {
+      "label": "YouTube · bekende liedjes",
+      "lang": "YT",
+      "instrument": "trompet / meespelen (diverse kanalen)",
+      "color": "#22d3ee",
+      "legend": "Bekende liedjes (YouTube)",
+      "title": "YouTube — trompetmeespelvideo's bij De Bekende Liedjes"
     }
   },
   "books": [
@@ -8530,6 +8551,1744 @@ window.TRUMPET_DATA = {
             "donna": null,
             "arno": null
           }
+        }
+      ]
+    },
+    {
+      "id": "hlsBekende",
+      "kind": "collection",
+      "title": "HLS 1 · De Bekende Liedjes",
+      "subtitle": "De Haske · Jaap Kastelein & Michiel Oldenkamp · 60+ liedjes (hier 13 bekende titels, vanaf les 2)",
+      "productUrl": "https://www.broekmans.com/nl/bladmuziek/horen-lezen-spelen-vol1-bekende-liedjes-trompet-bugel-bariton-euphonium-g-sleutel-132031",
+      "linkLabel": "Boek bij Broekmans & Van Poppel",
+      "items": [
+        {
+          "key": "hls-bekende-1",
+          "type": "track",
+          "number": 1,
+          "badge": "1",
+          "lesson": null,
+          "title": "Amazing Grace",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "fP3A0z0c5U8",
+                "label": "Trumpet play-along met bladmuziek",
+                "duration": "1:52",
+                "title": "Amazing Grace | Trumpet Play-Along with Sheet Music",
+                "channel": "Trumpet Covers",
+                "url": "https://www.youtube.com/watch?v=fP3A0z0c5U8"
+              },
+              {
+                "videoId": "fd01YKvO_bk",
+                "label": "Bb-trompet play-along",
+                "duration": "2:50",
+                "title": "Amazing Grace. A beautiful Bb trumpet play along.",
+                "channel": "Trumpet Praise",
+                "url": "https://www.youtube.com/watch?v=fd01YKvO_bk"
+              },
+              {
+                "videoId": "OAbY0QIJwL4",
+                "label": "Makkelijke trompetversie met bladmuziek",
+                "duration": "0:50",
+                "title": "Amazing Grace- Easy Trumpet Sheet Music",
+                "channel": "Antre Music",
+                "url": "https://www.youtube.com/watch?v=OAbY0QIJwL4"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-2",
+          "type": "track",
+          "number": 2,
+          "badge": "2",
+          "lesson": null,
+          "title": "De zilvervloot",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "hITkebwismw",
+                "label": "Brassband-uitvoering (arr. Jef S Penders)",
+                "duration": "3:26",
+                "title": "Zilvervloot - arr. Jef S Penders",
+                "channel": "All About That BRASS",
+                "url": "https://www.youtube.com/watch?v=hITkebwismw",
+                "note": "Geen losse trompet-play-along gevonden; wel brassband voor melodie en ritme."
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-3",
+          "type": "track",
+          "number": 3,
+          "badge": "3",
+          "lesson": null,
+          "title": "In de maneschijn",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "hI8IPM76vrw",
+                "label": "Melodiereferentie (kinderlied, zang)",
+                "duration": "1:55",
+                "title": "Zing mee met Juf Roos - In de Maneschijn - Liedje",
+                "channel": "Juf Roos",
+                "url": "https://www.youtube.com/watch?v=hI8IPM76vrw",
+                "note": "Geen trompetvideo gevonden; gebruik deze melodie als luistervoorbeeld of kies een lokaal bestand."
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-4",
+          "type": "track",
+          "number": 4,
+          "badge": "4",
+          "lesson": null,
+          "title": "Kortjakje",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "rDrQTaClWvM",
+                "label": "Trompetles · oefening 3",
+                "duration": "2:27",
+                "title": "Oefening 3 Altijd is Kortjakje ziek (trompet versie)",
+                "channel": "Koperblazen Nederland",
+                "url": "https://www.youtube.com/watch?v=rDrQTaClWvM"
+              },
+              {
+                "videoId": "gF9s5_dYwy0",
+                "label": "Trompetles · oefening 1",
+                "duration": "3:51",
+                "title": "Trompetles oefening 1 - Altijd is Kortjakje ziek",
+                "channel": "Koperblazen Nederland",
+                "url": "https://www.youtube.com/watch?v=gF9s5_dYwy0"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-5",
+          "type": "track",
+          "number": 5,
+          "badge": "5",
+          "lesson": null,
+          "title": "Morning Has Broken",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "B6eQrDB99Ec",
+                "label": "Trumpet play along",
+                "duration": "1:23",
+                "title": "Morning has broken - Trumpet play along",
+                "channel": "Pedro Cobo",
+                "url": "https://www.youtube.com/watch?v=B6eQrDB99Ec"
+              },
+              {
+                "videoId": "qU3Q4Un5lx0",
+                "label": "Bladmuziek en playalong (trompet e.a.)",
+                "duration": "3:10",
+                "title": "Morning has broken - trumpet, clarinet, tenorsax, tenorhorn - sheet music and Playalong,",
+                "channel": "Annett Vauteck - Saxophon, Sheet Music & Playalong",
+                "url": "https://www.youtube.com/watch?v=qU3Q4Un5lx0"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-6",
+          "type": "track",
+          "number": 6,
+          "badge": "6",
+          "lesson": null,
+          "title": "Roodkapje",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "gqvYdjSZZh8",
+                "label": "Melodiereferentie (saxofoonversie)",
+                "duration": "1:00",
+                "title": "Roodkapje (Saxofoonversie)",
+                "channel": "Jazz Kat Louis Kindermuziek - Topic",
+                "url": "https://www.youtube.com/watch?v=gqvYdjSZZh8",
+                "note": "Geen trompetvideo gevonden; saxofoon in Es, dus niet direct mee te spelen op trompet."
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-7",
+          "type": "track",
+          "number": 7,
+          "badge": "7",
+          "lesson": null,
+          "title": "Tiritomba",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "3hvLAqM3YKI",
+                "label": "Jeugdorkest / brassband",
+                "duration": "1:26",
+                "title": "Tiritomba & Alabamalied ( Oh Susanna) - Young Band - Jugendorchester",
+                "channel": "free-sheet-music",
+                "url": "https://www.youtube.com/watch?v=3hvLAqM3YKI"
+              },
+              {
+                "videoId": "vRYxTnmYDPc",
+                "label": "Trombone-duet",
+                "duration": "1:34",
+                "title": "Trombone Duet Tiritomba",
+                "channel": "Young Trombones",
+                "url": "https://www.youtube.com/watch?v=vRYxTnmYDPc",
+                "note": "Trombone (bas-sleutel), bruikbaar als koperen melodiereferentie."
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-8",
+          "type": "track",
+          "number": 8,
+          "badge": "8",
+          "lesson": null,
+          "title": "Vader Jacob",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "r5VcdA_PO4w",
+                "label": "Trompetles · oefening 1",
+                "duration": "2:31",
+                "title": "Oefening 1 Vader Jacob (trompet versie)",
+                "channel": "Koperblazen Nederland",
+                "url": "https://www.youtube.com/watch?v=r5VcdA_PO4w"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-9",
+          "type": "track",
+          "number": 9,
+          "badge": "9",
+          "lesson": null,
+          "title": "Wel Annemarieke",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": []
+          }
+        },
+        {
+          "key": "hls-bekende-10",
+          "type": "track",
+          "number": 10,
+          "badge": "10",
+          "lesson": null,
+          "title": "Zo gaat de molen",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": []
+          }
+        },
+        {
+          "key": "hls-bekende-11",
+          "type": "track",
+          "number": 11,
+          "badge": "11",
+          "lesson": null,
+          "title": "Zie ginds komt de stoomboot",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "Lq_EGILv23o",
+                "label": "Trompetles · oefening 7",
+                "duration": "1:32",
+                "title": "Oefening 7 Zie ginds komt de stoomboot (trompet versie)",
+                "channel": "Koperblazen Nederland",
+                "url": "https://www.youtube.com/watch?v=Lq_EGILv23o"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-12",
+          "type": "track",
+          "number": 12,
+          "badge": "12",
+          "lesson": null,
+          "title": "Er is een kindeke",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "sH73th8GHPA",
+                "label": "Trompetten-ensemble",
+                "duration": "2:38",
+                "title": "Er Is Een Kindeke Geboren Op Aard",
+                "channel": "The Seven Hills Trumpets - Topic",
+                "url": "https://www.youtube.com/watch?v=sH73th8GHPA"
+              },
+              {
+                "videoId": "p0qQszWYQCo",
+                "label": "Trompetuitvoering",
+                "duration": "2:13",
+                "title": "Marty Trompet Er Is Een Kindeke Geboren",
+                "channel": "Ted - s muziek van Toen en Ooit",
+                "url": "https://www.youtube.com/watch?v=p0qQszWYQCo"
+              }
+            ]
+          }
+        },
+        {
+          "key": "hls-bekende-13",
+          "type": "track",
+          "number": 13,
+          "badge": "13",
+          "lesson": null,
+          "title": "Jingle Bells",
+          "titleEn": "",
+          "bonus": false,
+          "kindLabel": "",
+          "sources": {
+            "bekende": [
+              {
+                "videoId": "d4XAJh5MqQc",
+                "label": "Trumpet play along",
+                "duration": "1:05",
+                "title": "Jingle bells - trumpet play along",
+                "channel": "Koperblazen Nederland",
+                "url": "https://www.youtube.com/watch?v=d4XAJh5MqQc"
+              },
+              {
+                "videoId": "z9PvdMqeDnk",
+                "label": "Trumpet play-along (langzaam, met bladmuziek)",
+                "duration": "1:20",
+                "title": "Jingle Bells (Slower) | Trumpet Play-Along with Sheet Music for Bb Trumpet",
+                "channel": "The Brass Works Studio",
+                "url": "https://www.youtube.com/watch?v=z9PvdMqeDnk"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nijtalint",
+      "kind": "lessons",
+      "title": "Leren spelen op je trompet · Nij Talint",
+      "subtitle": "Nij Talint Orkest · instructievideo's en meespeeltracks trompet",
+      "productUrl": "https://nieuwtalentorkest.nl/meespelen-met-je-instrument/trompet/",
+      "linkLabel": "Officiële Nij Talint-pagina",
+      "lessons": [
+        {
+          "id": "nto-les-0",
+          "number": 0,
+          "title": "Start · Uitlegvideo trompet",
+          "items": [
+            {
+              "key": "nto-intro",
+              "type": "track",
+              "number": 1,
+              "badge": "Start",
+              "lesson": 0,
+              "title": "De eerste beginselen op de trompet",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "lF9mlTBVWHE",
+                    "label": "Uitlegvideo trompet",
+                    "duration": "6:06",
+                    "title": "Trompet Techniek Les 1, introductie | Bax Music",
+                    "channel": "Bax Music (via Nij Talint Orkest)",
+                    "url": "https://www.youtube.com/watch?v=lF9mlTBVWHE"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nto-les-1",
+          "number": 1,
+          "title": "NT 1 · Oefeningen",
+          "items": [
+            {
+              "key": "nto-1-1",
+              "type": "track",
+              "number": 2,
+              "badge": "NT 1.1",
+              "lesson": 1,
+              "title": "NT 1.1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "aQFjeu3Ht30",
+                    "label": "Instructievideo",
+                    "duration": "5:24",
+                    "title": "NT 1.1 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=aQFjeu3Ht30"
+                  },
+                  {
+                    "videoId": "xLDdq1Herq0",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:34",
+                    "title": "NT 1.1 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=xLDdq1Herq0"
+                  },
+                  {
+                    "videoId": "aMAHdUwuIVU",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:03",
+                    "title": "meespeeltrack NT 1.1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=aMAHdUwuIVU"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-2",
+              "type": "track",
+              "number": 3,
+              "badge": "NT 1.2",
+              "lesson": 1,
+              "title": "NT 1.2",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "ch7QEY1v_E8",
+                    "label": "Instructievideo",
+                    "duration": "2:25",
+                    "title": "NT 1.2 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ch7QEY1v_E8"
+                  },
+                  {
+                    "videoId": "dF2Z_VTXTlM",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:34",
+                    "title": "NT 1.2 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=dF2Z_VTXTlM"
+                  },
+                  {
+                    "videoId": "TPPF0V9z2Zs",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:04",
+                    "title": "meespeeltrack NT 1.2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=TPPF0V9z2Zs"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-3",
+              "type": "track",
+              "number": 4,
+              "badge": "NT 1.3",
+              "lesson": 1,
+              "title": "NT 1.3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "Ns0EhVGifJ8",
+                    "label": "Instructievideo",
+                    "duration": "2:40",
+                    "title": "NT 1.3 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Ns0EhVGifJ8"
+                  },
+                  {
+                    "videoId": "y-4d4C_a6xg",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:33",
+                    "title": "NT 1.3 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=y-4d4C_a6xg"
+                  },
+                  {
+                    "videoId": "xgRjYKGN8Jk",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:02",
+                    "title": "meespeeltrack NT 1.3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=xgRjYKGN8Jk"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-4",
+              "type": "track",
+              "number": 5,
+              "badge": "NT 1.4",
+              "lesson": 1,
+              "title": "NT 1.4",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "2GbnQs7QZao",
+                    "label": "Instructievideo",
+                    "duration": "3:05",
+                    "title": "NT 1.4 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=2GbnQs7QZao"
+                  },
+                  {
+                    "videoId": "0yER2fofvk8",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:33",
+                    "title": "NT 1.4 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=0yER2fofvk8"
+                  },
+                  {
+                    "videoId": "gMUCyxDAAWI",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:02",
+                    "title": "meespeeltrack NT 1.4",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=gMUCyxDAAWI"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-5",
+              "type": "track",
+              "number": 6,
+              "badge": "NT 1.5",
+              "lesson": 1,
+              "title": "NT 1.5",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "89upQRYXuDo",
+                    "label": "Instructievideo",
+                    "duration": "2:55",
+                    "title": "NT 1.5 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=89upQRYXuDo"
+                  },
+                  {
+                    "videoId": "9kkH18NA780",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:33",
+                    "title": "NT 1.5 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=9kkH18NA780"
+                  },
+                  {
+                    "videoId": "gE_Cr6fpzF0",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:03",
+                    "title": "meespeeltrack NT 1.5",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=gE_Cr6fpzF0"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-6",
+              "type": "track",
+              "number": 7,
+              "badge": "NT 1.6",
+              "lesson": 1,
+              "title": "NT 1.6",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "tjK7enpzDPE",
+                    "label": "Instructievideo",
+                    "duration": "2:21",
+                    "title": "NT 1.6 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=tjK7enpzDPE"
+                  },
+                  {
+                    "videoId": "vNEgjdpRKOc",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:33",
+                    "title": "NT 1.6 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=vNEgjdpRKOc"
+                  },
+                  {
+                    "videoId": "-gMMJWPfZDI",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:03",
+                    "title": "meespeeltrack NT 1.6",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=-gMMJWPfZDI"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-7",
+              "type": "track",
+              "number": 8,
+              "badge": "NT 1.7",
+              "lesson": 1,
+              "title": "NT 1.7",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "ba7k8CHoxzY",
+                    "label": "Instructievideo",
+                    "duration": "2:04",
+                    "title": "NT 1.7 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ba7k8CHoxzY"
+                  },
+                  {
+                    "videoId": "g4pVe-xAmJs",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:33",
+                    "title": "NT 1.7 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=g4pVe-xAmJs"
+                  },
+                  {
+                    "videoId": "z3JptDYsuMI",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:03",
+                    "title": "meespeeltrack NT 1.7",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=z3JptDYsuMI"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-1-8",
+              "type": "track",
+              "number": 9,
+              "badge": "NT 1.8",
+              "lesson": 1,
+              "title": "NT 1.8",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "wwf4p3IbSt0",
+                    "label": "Allen",
+                    "duration": "0:49",
+                    "title": "meespeeltrack NT 1.8",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=wwf4p3IbSt0"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nto-les-2",
+          "number": 2,
+          "title": "NT 2 · Oefeningen",
+          "items": [
+            {
+              "key": "nto-2-1",
+              "type": "track",
+              "number": 10,
+              "badge": "NT 2.1",
+              "lesson": 2,
+              "title": "NT 2.1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "ZK8UfpJzYag",
+                    "label": "Instructievideo",
+                    "duration": "2:31",
+                    "title": "NT 2.1 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ZK8UfpJzYag"
+                  },
+                  {
+                    "videoId": "pwTYQRkLZNQ",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:47",
+                    "title": "NT 2.1 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=pwTYQRkLZNQ"
+                  },
+                  {
+                    "videoId": "FYwtnBJN78o",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "0:50",
+                    "title": "meespeeltrack NT 2.1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=FYwtnBJN78o"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-2-2",
+              "type": "track",
+              "number": 11,
+              "badge": "NT 2.2",
+              "lesson": 2,
+              "title": "NT 2.2",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "S18BBu_-8M8",
+                    "label": "Instructievideo",
+                    "duration": "3:38",
+                    "title": "NT 2.2 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=S18BBu_-8M8"
+                  },
+                  {
+                    "videoId": "okSmQ55L74s",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:46",
+                    "title": "NT 2.2 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=okSmQ55L74s"
+                  },
+                  {
+                    "videoId": "luTu0dksJc8",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "0:44",
+                    "title": "meespeeltrack NT 2 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=luTu0dksJc8"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-2-3",
+              "type": "track",
+              "number": 12,
+              "badge": "NT 2.3",
+              "lesson": 2,
+              "title": "NT 2.3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "eZes0yJEqnE",
+                    "label": "Instructievideo",
+                    "duration": "3:32",
+                    "title": "NT 2.3 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=eZes0yJEqnE"
+                  },
+                  {
+                    "videoId": "B1vPH1eJ14g",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "1:18",
+                    "title": "NT 2.3 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=B1vPH1eJ14g"
+                  },
+                  {
+                    "videoId": "6jjWEmaSmro",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:18",
+                    "title": "meespeeltrack NT 2.3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=6jjWEmaSmro"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nto-les-3",
+          "number": 3,
+          "title": "NT 3 · Oefeningen",
+          "items": [
+            {
+              "key": "nto-3-0",
+              "type": "track",
+              "number": 13,
+              "badge": "NT 3.0",
+              "lesson": 3,
+              "title": "NT 3.0",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "GK4V-8JqPao",
+                    "label": "Instructievideo",
+                    "duration": "4:25",
+                    "title": "NT 3.0 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=GK4V-8JqPao"
+                  },
+                  {
+                    "videoId": "cVu6iqZikt4",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:54",
+                    "title": "NT 3.0 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=cVu6iqZikt4"
+                  },
+                  {
+                    "videoId": "Hji7kYr7WMc",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:40",
+                    "title": "meespeeltrack NT 3.0 allen",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Hji7kYr7WMc"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-3-1",
+              "type": "track",
+              "number": 14,
+              "badge": "NT 3.1",
+              "lesson": 3,
+              "title": "NT 3.1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "8cogVSKebn8",
+                    "label": "Instructievideo",
+                    "duration": "3:23",
+                    "title": "NT 3.1 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=8cogVSKebn8"
+                  },
+                  {
+                    "videoId": "aAO5ZzbI9vM",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:55",
+                    "title": "NT 3.1 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=aAO5ZzbI9vM"
+                  },
+                  {
+                    "videoId": "ubxxUAiVL28",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:45",
+                    "title": "meespeeltrack NT 3.1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ubxxUAiVL28"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-3-2",
+              "type": "track",
+              "number": 15,
+              "badge": "NT 3.2",
+              "lesson": 3,
+              "title": "NT 3.2",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "jv8GfgX6mvc",
+                    "label": "Instructievideo",
+                    "duration": "2:39",
+                    "title": "NT 3.2 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=jv8GfgX6mvc"
+                  },
+                  {
+                    "videoId": "0PjRfwUsPvc",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:46",
+                    "title": "NT 3.2 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=0PjRfwUsPvc"
+                  },
+                  {
+                    "videoId": "3aOgUKsHjmw",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:21",
+                    "title": "meespeeltrack NT 3.2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=3aOgUKsHjmw"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-3-3",
+              "type": "track",
+              "number": 16,
+              "badge": "NT 3.3",
+              "lesson": 3,
+              "title": "NT 3.3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "ozFykKIUgJo",
+                    "label": "Instructievideo",
+                    "duration": "2:52",
+                    "title": "NT 3.3 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ozFykKIUgJo"
+                  },
+                  {
+                    "videoId": "KN8hsubh6vo",
+                    "label": "Meespeeltrack trompet · partij A",
+                    "duration": "0:55",
+                    "title": "NT 3.3 partij A Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=KN8hsubh6vo"
+                  },
+                  {
+                    "videoId": "OzwsmChvzNU",
+                    "label": "Meespeeltrack trompet · partij B",
+                    "duration": "0:55",
+                    "title": "NT 3.3 partij B Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=OzwsmChvzNU"
+                  },
+                  {
+                    "videoId": "5e6-ow_fhqo",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:45",
+                    "title": "meespeeltrack NT 3.3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=5e6-ow_fhqo"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nto-les-4",
+          "number": 4,
+          "title": "NT 4 · Oefeningen",
+          "items": [
+            {
+              "key": "nto-4-1",
+              "type": "track",
+              "number": 17,
+              "badge": "NT 4.1",
+              "lesson": 4,
+              "title": "NT 4.1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "fqL6qkMiME4",
+                    "label": "Instructievideo",
+                    "duration": "3:43",
+                    "title": "NT 4.1 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=fqL6qkMiME4"
+                  },
+                  {
+                    "videoId": "BxHjIyUqDRo",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "1:01",
+                    "title": "NT 4.1 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=BxHjIyUqDRo"
+                  },
+                  {
+                    "videoId": "YNiXFX3mUKU",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:01",
+                    "title": "meespeeltrack NT 4.1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=YNiXFX3mUKU"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-4-2",
+              "type": "track",
+              "number": 18,
+              "badge": "NT 4.2",
+              "lesson": 4,
+              "title": "NT 4.2",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "WgMAXjq4mqA",
+                    "label": "Instructievideo",
+                    "duration": "3:55",
+                    "title": "NT 4.2 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=WgMAXjq4mqA"
+                  },
+                  {
+                    "videoId": "6Cj1ZxaRwvM",
+                    "label": "Meespeeltrack trompet · vanaf repetitiecijfer 1",
+                    "duration": "1:39",
+                    "title": "NT 4.2 Trompet - bugel - cornet - meespeeltrack vanaf repetitiecijfer 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=6Cj1ZxaRwvM"
+                  },
+                  {
+                    "videoId": "bFxOfn-2ECA",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "1:58",
+                    "title": "meespeeltrack NT 4.2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=bFxOfn-2ECA"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-4-3",
+              "type": "track",
+              "number": 19,
+              "badge": "NT 4.3",
+              "lesson": 4,
+              "title": "NT 4.3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "VNGDrnMqnXw",
+                    "label": "Instructievideo",
+                    "duration": "3:28",
+                    "title": "NT 4.3 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=VNGDrnMqnXw"
+                  },
+                  {
+                    "videoId": "-EwZ5nuWUlE",
+                    "label": "Meespeeltrack trompet",
+                    "duration": "0:55",
+                    "title": "NT 4.3 Trompet - bugel - cornet - meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=-EwZ5nuWUlE"
+                  },
+                  {
+                    "videoId": "ydKT-js8Xz4",
+                    "label": "Meespeeltrack · volledig",
+                    "duration": "0:58",
+                    "title": "meespeeltrack NT 4.3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ydKT-js8Xz4"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nto-les-5",
+          "number": 5,
+          "title": "NT 5 · Oefeningen",
+          "items": [
+            {
+              "key": "nto-5-1",
+              "type": "track",
+              "number": 20,
+              "badge": "NT 5.1",
+              "lesson": 5,
+              "title": "NT 5.1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "Vzmrq2bOSHg",
+                    "label": "Instructievideo",
+                    "duration": "6:11",
+                    "title": "NT 5.1 - uitlegvideo Nij Talint Orkest",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Vzmrq2bOSHg"
+                  },
+                  {
+                    "videoId": "qB-I7PDiwoU",
+                    "label": "Allen",
+                    "duration": "1:52",
+                    "title": "meespeeltrack NT 5.1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=qB-I7PDiwoU"
+                  },
+                  {
+                    "videoId": "py2o90B1qks",
+                    "label": "Alleen stem 1",
+                    "duration": "1:52",
+                    "title": "Meespeeltrack NT 5.1 - stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=py2o90B1qks"
+                  },
+                  {
+                    "videoId": "Ab7UDx9OQCA",
+                    "label": "Alleen stem 2",
+                    "duration": "1:52",
+                    "title": "Meespeeltrack NT 5.1 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Ab7UDx9OQCA"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-5-2-deel-1",
+              "type": "track",
+              "number": 21,
+              "badge": "NT 5.2",
+              "lesson": 5,
+              "title": "NT 5.2 · Deel 1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "BsG1qEiqRfI",
+                    "label": "Deel 1 · allen",
+                    "duration": "1:37",
+                    "title": "meespeeltrack NT 5.2 - deel 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=BsG1qEiqRfI"
+                  },
+                  {
+                    "videoId": "l97A6CQdlj4",
+                    "label": "Deel 1 · alleen stem 1",
+                    "duration": "1:37",
+                    "title": "Meespeeltrack NT 5.2 deel 1 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=l97A6CQdlj4"
+                  },
+                  {
+                    "videoId": "acHZ4HXyzFg",
+                    "label": "Deel 1 · alleen stem 2",
+                    "duration": "1:37",
+                    "title": "Meespeeltrack NT 5.2 deel 1 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=acHZ4HXyzFg"
+                  },
+                  {
+                    "videoId": "SeLJDy1vHmg",
+                    "label": "Deel 1 · alleen stem 3",
+                    "duration": "1:37",
+                    "title": "Meespeeltrack NT 5.2 deel 1 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=SeLJDy1vHmg"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-5-2-deel-2",
+              "type": "track",
+              "number": 22,
+              "badge": "NT 5.2",
+              "lesson": 5,
+              "title": "NT 5.2 · Deel 2",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "nZTK4mQ2SXY",
+                    "label": "Deel 2 · allen",
+                    "duration": "1:13",
+                    "title": "NT 5.2 deel 2 meespeeltrack",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=nZTK4mQ2SXY"
+                  },
+                  {
+                    "videoId": "dIoxry52CbU",
+                    "label": "Deel 2 · alleen stem 1",
+                    "duration": "1:12",
+                    "title": "Meespeeltrack NT 5.2 deel 2 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=dIoxry52CbU"
+                  },
+                  {
+                    "videoId": "cj_8gUyO1eA",
+                    "label": "Deel 2 · alleen stem 2",
+                    "duration": "1:12",
+                    "title": "Meespeeltrack NT 5.2 deel 2 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=cj_8gUyO1eA"
+                  },
+                  {
+                    "videoId": "DS95mPP0QMI",
+                    "label": "Deel 2 · alleen stem 3",
+                    "duration": "1:12",
+                    "title": "Meespeeltrack NT 5.2 deel 2 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=DS95mPP0QMI"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-5-2-deel-3",
+              "type": "track",
+              "number": 23,
+              "badge": "NT 5.2",
+              "lesson": 5,
+              "title": "NT 5.2 · Deel 3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "_LL-bVF7jKc",
+                    "label": "Deel 3 · allen",
+                    "duration": "0:58",
+                    "title": "meespeeltrack NT 5.2 - deel 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=_LL-bVF7jKc"
+                  },
+                  {
+                    "videoId": "aiz58CNe0Fs",
+                    "label": "Deel 3 · alleen stem 1",
+                    "duration": "0:58",
+                    "title": "Meespeeltrack NT 5.2 deel 3 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=aiz58CNe0Fs"
+                  },
+                  {
+                    "videoId": "ITcoOXWZB2k",
+                    "label": "Deel 3 · alleen stem 2",
+                    "duration": "0:58",
+                    "title": "Meespeeltrack NT 5.2 deel 3 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ITcoOXWZB2k"
+                  },
+                  {
+                    "videoId": "UG8jAUOP1hE",
+                    "label": "Deel 3 · alleen stem 3",
+                    "duration": "0:58",
+                    "title": "Meespeeltrack NT 5.2 deel 3 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=UG8jAUOP1hE"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-5-3-meerstemmige-klanken",
+              "type": "track",
+              "number": 24,
+              "badge": "NT 5.3",
+              "lesson": 5,
+              "title": "NT 5.3 · Meerstemmige klanken",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "Lu7TwoUbA6U",
+                    "label": "MEERSTEMMIGE KLANKEN · allen",
+                    "duration": "1:23",
+                    "title": "meespeeltrack NT 5.3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Lu7TwoUbA6U"
+                  },
+                  {
+                    "videoId": "hjmKjr6TLm4",
+                    "label": "MEERSTEMMIGE KLANKEN · alleen stem 1",
+                    "duration": "1:22",
+                    "title": "Meespeeltrack NT 5.3 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=hjmKjr6TLm4"
+                  },
+                  {
+                    "videoId": "l7VccYXZpNI",
+                    "label": "MEERSTEMMIGE KLANKEN · alleen stem 2",
+                    "duration": "1:23",
+                    "title": "Meespeeltrack NT 5.3 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=l7VccYXZpNI"
+                  },
+                  {
+                    "videoId": "xw_9tg6UAHE",
+                    "label": "MEERSTEMMIGE KLANKEN · alleen stem 3",
+                    "duration": "1:23",
+                    "title": "Meespeeltrack NT 5.3 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=xw_9tg6UAHE"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-5-3-sounds-with-energy",
+              "type": "track",
+              "number": 25,
+              "badge": "NT 5.3",
+              "lesson": 5,
+              "title": "NT 5.3 · Sounds with energy!",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "feDUuo6kxtY",
+                    "label": "SOUNDS WITH ENERGY! · allen",
+                    "duration": "1:23",
+                    "title": "Meespeeltrack NT 5.3 - Sounds with energy - allen (Tutti)",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=feDUuo6kxtY"
+                  },
+                  {
+                    "videoId": "GdoQy9eCYsg",
+                    "label": "SOUNDS WITH ENERGY! · alleen stem 1",
+                    "duration": "1:23",
+                    "title": "Meespeeltrack NT 5.3 - Sounds with energy - stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=GdoQy9eCYsg"
+                  },
+                  {
+                    "videoId": "HK0qDC5pQOw",
+                    "label": "SOUNDS WITH ENERGY! · alleen stem 2",
+                    "duration": "1:23",
+                    "title": "Meespeeltrack NT 5.3 Sounds with energy - stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=HK0qDC5pQOw"
+                  },
+                  {
+                    "videoId": "czlUyoyeiA0",
+                    "label": "SOUNDS WITH ENERGY! · alleen stem 3",
+                    "duration": "1:23",
+                    "title": "Meespeeltrack NT 5.3 - Sounds with energy - stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=czlUyoyeiA0"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "nto-les-6",
+          "number": 6,
+          "title": "NT 6 · Oefeningen",
+          "items": [
+            {
+              "key": "nto-6-0",
+              "type": "track",
+              "number": 26,
+              "badge": "NT 6.0",
+              "lesson": 6,
+              "title": "NT 6.0",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "BHlLqTgoyB0",
+                    "label": "Allen",
+                    "duration": "2:27",
+                    "title": "meespeeltrack NT 6.0",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=BHlLqTgoyB0"
+                  },
+                  {
+                    "videoId": "woVmSzFDodk",
+                    "label": "Alleen stem 1",
+                    "duration": "2:27",
+                    "title": "Meespeeltrack NT 6.0 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=woVmSzFDodk"
+                  },
+                  {
+                    "videoId": "RF9QyEydK9I",
+                    "label": "Alleen stem 2",
+                    "duration": "2:27",
+                    "title": "Meespeeltrack NT 6.0 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=RF9QyEydK9I"
+                  },
+                  {
+                    "videoId": "Ht5Kt1aOGlE",
+                    "label": "Alleen stem 3",
+                    "duration": "2:27",
+                    "title": "Meespeeltrack NT 6.0 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Ht5Kt1aOGlE"
+                  },
+                  {
+                    "videoId": "Ufm0lKJGHWU",
+                    "label": "Alleen stem 4",
+                    "duration": "2:27",
+                    "title": "Meespeeltrack NT 6.0 stem 4",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Ufm0lKJGHWU"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-6-1",
+              "type": "track",
+              "number": 27,
+              "badge": "NT 6.1",
+              "lesson": 6,
+              "title": "NT 6.1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "fahgIwB7XGE",
+                    "label": "Allen",
+                    "duration": "2:02",
+                    "title": "meespeeltrack NT 6.1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=fahgIwB7XGE"
+                  },
+                  {
+                    "videoId": "aeb3HtIkLSM",
+                    "label": "Alleen stem 1",
+                    "duration": "2:01",
+                    "title": "Meespeeltrack NT 6.1 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=aeb3HtIkLSM"
+                  },
+                  {
+                    "videoId": "VJsCFP_Dn94",
+                    "label": "Alleen stem 2",
+                    "duration": "2:01",
+                    "title": "Meespeeltrack NT 6.1 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=VJsCFP_Dn94"
+                  },
+                  {
+                    "videoId": "B4DZn8FTvoQ",
+                    "label": "Alleen stem 3",
+                    "duration": "2:01",
+                    "title": "Meespeeltrack NT 6.1 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=B4DZn8FTvoQ"
+                  },
+                  {
+                    "videoId": "y-KhJNY73Pg",
+                    "label": "Alleen klokkenspel, sopraansaxofoon, hobo",
+                    "duration": "2:01",
+                    "title": "Meespeeltrack NT 6.1 klokkenspel, sopraansaxofoon en hobo",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=y-KhJNY73Pg"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-6-2-deel-1",
+              "type": "track",
+              "number": 28,
+              "badge": "NT 6.2",
+              "lesson": 6,
+              "title": "NT 6.2 · Deel 1",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "TRsj_U-obxs",
+                    "label": "Deel 1 · allen",
+                    "duration": "2:06",
+                    "title": "meespeeltrack NT 6.2 deel 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=TRsj_U-obxs"
+                  },
+                  {
+                    "videoId": "Z-Ya0ol1Imc",
+                    "label": "Deel 1 · Nij Talint Orkest partij",
+                    "duration": "2:06",
+                    "title": "Meespeeltrack NT 6.2 deel 1 Nij Talint Orkest partij",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=Z-Ya0ol1Imc"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-6-2-deel-2",
+              "type": "track",
+              "number": 29,
+              "badge": "NT 6.2",
+              "lesson": 6,
+              "title": "NT 6.2 · Deel 2",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "6z_kII735k0",
+                    "label": "Deel 2 · allen",
+                    "duration": "1:24",
+                    "title": "Meespeeltrack NT 6.2 deel 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=6z_kII735k0"
+                  },
+                  {
+                    "videoId": "GO1jZKYJoQM",
+                    "label": "Deel 2 · Nij Talint Orkest partij",
+                    "duration": "1:24",
+                    "title": "Meespeeltrack NT 6.2 deel 2 Nij Talint Orkest partij",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=GO1jZKYJoQM"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-6-2-deel-3",
+              "type": "track",
+              "number": 30,
+              "badge": "NT 6.2",
+              "lesson": 6,
+              "title": "NT 6.2 · Deel 3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "jQlpreIAh2E",
+                    "label": "Deel 3 · allen",
+                    "duration": "1:58",
+                    "title": "Meespeeltrack NT 6.2 deel 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=jQlpreIAh2E"
+                  },
+                  {
+                    "videoId": "ZzKuHc2D2ss",
+                    "label": "Deel 3 · Nij Talint Orkest partij",
+                    "duration": "1:59",
+                    "title": "Meespeeltrack NT 6.2 deel 3 Nij Talint Orkest partij",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=ZzKuHc2D2ss"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-6-3",
+              "type": "track",
+              "number": 31,
+              "badge": "NT 6.3",
+              "lesson": 6,
+              "title": "NT 6.3",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "EQ-Whrzk0MM",
+                    "label": "Allen",
+                    "duration": "2:40",
+                    "title": "Meespeeltrack NT 6.3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=EQ-Whrzk0MM"
+                  },
+                  {
+                    "videoId": "yiODUjI4LiQ",
+                    "label": "Alleen stem 1",
+                    "duration": "2:41",
+                    "title": "Meespeeltrack NT 6.3 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=yiODUjI4LiQ"
+                  },
+                  {
+                    "videoId": "1_wRCSyU4zg",
+                    "label": "Alleen stem 2",
+                    "duration": "2:41",
+                    "title": "Meespeeltrack NT 6.3 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=1_wRCSyU4zg"
+                  },
+                  {
+                    "videoId": "KXhCWMaJPRI",
+                    "label": "Alleen stem 3",
+                    "duration": "2:41",
+                    "title": "Meespeeltrack NT 6.3 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=KXhCWMaJPRI"
+                  },
+                  {
+                    "videoId": "LCpqYtBhejY",
+                    "label": "Alleen stem 3 tenorsaxofoon",
+                    "duration": "2:40",
+                    "title": "NT 6.3 meespeeltrack stem 3 - Tenorsaxofoon",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=LCpqYtBhejY"
+                  },
+                  {
+                    "videoId": "igTLwxp_x2Y",
+                    "label": "Alleen stem 4",
+                    "duration": "2:41",
+                    "title": "Meespeeltrack NT 6.3 stem 4",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=igTLwxp_x2Y"
+                  },
+                  {
+                    "videoId": "_vGCMWuC_pI",
+                    "label": "Alleen klokkenspel",
+                    "duration": "2:41",
+                    "title": "Meespeeltrack NT 6.3 klokkenspel",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=_vGCMWuC_pI"
+                  }
+                ]
+              }
+            },
+            {
+              "key": "nto-6-4",
+              "type": "track",
+              "number": 32,
+              "badge": "NT 6.4",
+              "lesson": 6,
+              "title": "NT 6.4",
+              "titleEn": "",
+              "bonus": false,
+              "kindLabel": "",
+              "sources": {
+                "nto": [
+                  {
+                    "videoId": "G027vBeIr8U",
+                    "label": "Allen",
+                    "duration": "1:39",
+                    "title": "Meespeeltrack NT 6.4",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=G027vBeIr8U"
+                  },
+                  {
+                    "videoId": "qFqBWtHtryQ",
+                    "label": "Alleen stem 1",
+                    "duration": "1:40",
+                    "title": "Meespeeltrack NT 6.4 stem 1",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=qFqBWtHtryQ"
+                  },
+                  {
+                    "videoId": "UETRZ7rBo6A",
+                    "label": "Alleen stem 2",
+                    "duration": "1:40",
+                    "title": "Meespeeltrack NT 6.4 stem 2",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=UETRZ7rBo6A"
+                  },
+                  {
+                    "videoId": "yIECtxSJIFQ",
+                    "label": "Alleen stem 3",
+                    "duration": "1:40",
+                    "title": "Meespeeltrack NT 6.4 stem 3",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=yIECtxSJIFQ"
+                  },
+                  {
+                    "videoId": "fxSDsRaI0wQ",
+                    "label": "Alleen stem 4",
+                    "duration": "1:40",
+                    "title": "Meespeeltrack NT 6.4 stem 4",
+                    "channel": "Nij Talint Orkest",
+                    "url": "https://www.youtube.com/watch?v=fxSDsRaI0wQ"
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },

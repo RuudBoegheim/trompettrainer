@@ -334,6 +334,7 @@ kbd {
 .track-item.bonus .track-num { background: rgba(167, 139, 250, .15); color: #c4b5fd; border-color: rgba(167, 139, 250, .35); font-size: 1rem; }
 .track-item.bonus.active .track-num { background: #a78bfa; color: #1e1b4b; border-color: transparent; }
 .track-item.bonus .track-title { font-weight: 600; color: #ede9fe; }
+.track-num.code { width: auto; min-width: 42px; padding: 0 6px; font-size: .72rem; letter-spacing: 0; }
 .track-item.bonus .track-meta { color: #a5b4fc; }
 .track-main { min-width: 0; flex: 1; }
 .track-title { display: block; font-size: .89rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -366,6 +367,7 @@ kbd {
 }
 .now-badge.extra { background: linear-gradient(145deg, #7dd3fc, #38bdf8); color: #082f49; font-size: 1.45rem; }
 .now-badge.bonus { background: linear-gradient(145deg, #c4b5fd, #8b5cf6); color: #1e1b4b; font-size: 1.45rem; }
+.now-badge.code { font-size: 1.05rem; letter-spacing: 0; }
 .now-text { min-width: 0; }
 .kicker { margin: 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-weight: 750; }
 #nowTitle { margin: 2px 0 0; font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 820; }

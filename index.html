@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=20261229a">
+  <link rel="stylesheet" href="style.css?v=20261229b">
 </head>
 <body>
   <header class="topbar">
@@ -48,13 +48,7 @@
         <div class="filter-row" id="lessonFilterRow">
           <select id="lessonFilter" aria-label="Filter op les"></select>
         </div>
-        <div class="legend" aria-hidden="true">
-          <span><i class="dot" style="background:#facc15"></i>VanLent</span>
-          <span><i class="dot" style="background:#f472b6"></i>Gerard Viet</span>
-          <span><i class="dot" style="background:#38bdf8"></i>Alex Ricart</span>
-          <span><i class="dot" style="background:#34d399"></i>Donna Trumpet</span>
-          <span><i class="dot" style="background:#a78bfa"></i>Arno Roesems (sax)</span>
-        </div>
+        <div class="legend" id="legend" aria-hidden="true"></div>
       </div>
       <div class="track-list" id="trackList" role="listbox" aria-label="Nummers"></div>
     </aside>
@@ -135,7 +129,7 @@
     </section>
   </main>
 
-  <script src="data.js?v=20261229a"></script>
+  <script src="data.js?v=20261229b"></script>
   <script>
   (() => {
     'use strict';
@@ -146,7 +140,7 @@
       return;
     }
 
-    const SOURCE_ORDER = ['vanlent', 'viet', 'alex', 'donna', 'arno'];
+    const SOURCE_ORDER = ['vanlent', 'viet', 'alex', 'donna', 'arno', 'bekende', 'nto'];
     const IS_FILE = window.location.protocol === 'file:';
     const STORE_KEY = 'trompetTrainer.meespelen.v1';
     const RATE_MIN = 0.5, RATE_MAX = 1.5, RATE_STEP = 0.05;
@@ -162,7 +156,7 @@
     const $ = (id) => document.getElementById(id);
 
     const els = {
-      listCount: $('listCount'), bookSelect: $('bookSelect'), searchInput: $('searchInput'), lessonFilter: $('lessonFilter'), lessonFilterRow: $('lessonFilterRow'), fileNotice: $('fileNotice'),
+      listCount: $('listCount'), bookSelect: $('bookSelect'), legend: $('legend'), searchInput: $('searchInput'), lessonFilter: $('lessonFilter'), lessonFilterRow: $('lessonFilterRow'), fileNotice: $('fileNotice'),
       trackList: $('trackList'), nowBadge: $('nowBadge'), nowKicker: $('nowKicker'), nowTitle: $('nowTitle'), nowSub: $('nowSub'),
       sourceLabel: $('sourceLabel'), sourcePicker: $('sourcePicker'),
       videoWrap: $('videoWrap'), ytPlaceholder: $('ytPlaceholder'), ytFallback: $('ytFallback'), ytFallbackLink: $('ytFallbackLink'),
@@ -430,6 +424,10 @@
     function initBooks() {
       els.bookSelect.innerHTML = BOOKS.map((b) => `<option value="${esc(b.id)}">${esc(b.title)}</option>`).join('');
       els.bookSelect.value = state.bookId;
+      if (els.legend) {
+        els.legend.innerHTML = SOURCE_ORDER.filter((k) => DATA.sources[k]).map((k) =>
+          `<span><i class="dot" style="background:${esc(DATA.sources[k].color)}"></i>${esc(DATA.sources[k].legend || DATA.sources[k].label)}</span>`).join('');
+      }
       els.bookSelect.addEventListener('change', (e) => selectBook(e.target.value));
     }
 
@@ -488,6 +486,7 @@
       let cls = 'track-item';
       if (t.type === 'multi') cls += ' extra';
       else if (t.bonus) cls += ' bonus';
+      if (String(t.badge || '').length > 3) cls += ' code';
       if (active) cls += ' active';
       let badge;
       let meta;
@@ -543,12 +542,18 @@
       const arr = [];
       if (track.type === 'track') {
         SOURCE_ORDER.forEach((k) => {
-          const s = track.sources[k];
-          if (!s) return;
+          const raw = track.sources && track.sources[k];
+          if (!raw) return;
           const meta = DATA.sources[k];
-          arr.push({
-            id: k, type: 'youtube', videoId: s.videoId, label: meta.label, lang: meta.lang,
-            title: s.title, duration: s.duration || '', channel: meta.title,
+          if (!meta) return;
+          const list = Array.isArray(raw) ? raw : [raw];
+          list.forEach((s, i) => {
+            arr.push({
+              id: Array.isArray(raw) ? `${k}-${i}` : k, type: 'youtube',
+              videoId: s.videoId, label: s.label || meta.label, lang: s.lang || meta.lang,
+              title: s.title, duration: s.duration || '', channel: s.channel || meta.title,
+              note: s.note || '',
+            });
           });
         });
       } else {
@@ -608,9 +613,11 @@
     function renderNow() {
       const t = currentTrack;
       const bookTitle = currentBookObj ? currentBookObj.title : '';
-      els.nowBadge.classList.remove('extra', 'bonus');
+      els.nowBadge.classList.remove('extra', 'bonus', 'code');
       if (t.type === 'track') {
-        els.nowBadge.textContent = t.bonus ? (t.badge || '♪') : t.number;
+        const badge = t.bonus ? (t.badge || '♪') : (t.badge || t.number);
+        els.nowBadge.textContent = badge;
+        if (String(badge).length > 3) els.nowBadge.classList.add('code');
         els.nowTitle.textContent = t.title;
         if (t.bonus) {
           els.nowBadge.classList.add('bonus');
@@ -619,8 +626,15 @@
           els.nowSub.textContent = 'Bonusmateriaal bij de les · gespeeld op altsaxofoon (geen trompet)';
         } else {
           els.nowKicker.textContent = `${t.lesson ? `Les ${t.lesson} · ` : ''}${bookTitle}`;
-          els.nowSub.hidden = true;
-          els.nowSub.textContent = '';
+          const extUrl = t.productUrl || (currentBookObj && currentBookObj.productUrl);
+          if (extUrl) {
+            const extLabel = t.linkLabel || (currentBookObj && currentBookObj.linkLabel) || 'officiële pagina';
+            els.nowSub.hidden = false;
+            els.nowSub.innerHTML = `<a href="${esc(extUrl)}" target="_blank" rel="noopener">${esc(extLabel)} ↗</a>`;
+          } else {
+            els.nowSub.hidden = true;
+            els.nowSub.textContent = '';
+          }
         }
       } else {
         els.nowBadge.textContent = t.badge || '★';
@@ -660,10 +674,10 @@
       let hint = '';
       if (currentTrack.type === 'track' && !currentTrack.bonus) {
         const videoCount = currentSources.filter((s) => s.type === 'youtube').length;
-        if (!currentSources.some((s) => s.id === 'arno')) {
-          hint = videoCount === 0
-            ? 'Voor dit nummer is geen video beschikbaar. Kies een lokaal audiobestand of gebruik de officiële audio.'
-            : 'Arno Roesems (altsaxofoon) heeft voor dit nummer geen video.';
+        if (videoCount === 0) {
+          hint = 'Voor dit nummer is geen video gevonden. Kies een lokaal audiobestand of gebruik de officiële audio / bladmuziek.';
+        } else if (currentBookObj && currentBookObj.id === 'hls1' && !currentSources.some((s) => s.id === 'arno')) {
+          hint = 'Arno Roesems (altsaxofoon) heeft voor dit nummer geen video.';
         }
       }
       els.sourcePicker.innerHTML = html + (hint ? `<p class="source-hint">${esc(hint)}</p>` : '');
@@ -673,9 +687,11 @@
       let html = '';
       if (currentSource.type === 'youtube') {
         if (currentTrack.type === 'track') {
-          const meta = DATA.sources[currentSource.id];
+          const meta = DATA.sources[currentSource.id] || DATA.sources[currentSource.id.replace(/-\d+$/, '')] || { label: 'YouTube' };
           const who = meta.instrument || meta.lang;
-          html = `<strong>${esc(meta.label)}</strong>${who ? ' · ' + esc(who) : ''} — video: “${esc(currentSource.title)}”${currentSource.duration ? ' · ' + esc(currentSource.duration) : ''}`;
+          const extra = currentSource.note ? `<br>${esc(currentSource.note)}` : '';
+          const ch = currentSource.channel && currentSource.channel !== meta.title ? ' · ' + esc(currentSource.channel) : '';
+          html = `<strong>${esc(currentSource.label || meta.label)}</strong>${who ? ' · ' + esc(who) : ''} — video: “${esc(currentSource.title)}”${ch}${currentSource.duration ? ' · ' + esc(currentSource.duration) : ''}${extra}`;
         } else {
           html = `<strong>${esc(currentSource.channel || 'YouTube')}</strong> — ${esc(currentSource.label)}${currentSource.duration ? ' · ' + esc(currentSource.duration) : ''}${currentSource.note ? '<br>' + esc(currentSource.note) : ''}`;
         }
@@ -1025,6 +1041,6 @@
   })();
   </script>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app-common.js?v=20261229a"></script>
+  <script src="app-common.js?v=20261229b"></script>
 </body>
 </html>
