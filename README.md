@@ -71,6 +71,8 @@ De app zelf heeft geen aanpassing nodig: alle paden zijn relatief en de **Deel a
 
 De app gebruikt dan het trompet-icoon en opent zonder adresbalk. YouTube-video's hebben internet nodig; de MuseScore-pagina werkt altijd. De knop **Grepen trainer** werkt ook online, omdat `grepen.html` in dezelfde map zit (die pagina gebruikt wel eigen scripts van internet). Bovenaan de grepentrainer staat een knop **← Terug naar Meespelen** om direct terug te gaan naar de app.
 
+De grepentrainer (`grepen.html`) bestaat alleen nog uit de **Lichtkrant**: oefenbereik, vensterinstellingen, toetsen voor de ventielen en het spel zelf staan op één scherm (past binnen één pagina, ook tijdens het spelen). De vroegere modi **Oefen** en **Sprint** zijn verwijderd. Bij **Toetsen voor ventielen** kun je het wijzigen van een toets annuleren met de knop **Annuleren**, door hetzelfde ventiel nogmaals aan te klikken of met **Esc**; daarna blijft de oude toets staan.
+
 ### Delen-knop en automatische updates
 
 - **Deel app:** rechtsboven in de navigatie staat **📤 Deel app**. Op een telefoon (HTTPS) opent de gewone deel-sheet van Android/iOS; op desktop wordt de link gekopieerd (of verschijnt een kopieervenster als het klembord niet beschikbaar is). Op de lokale versie (`127.0.0.1` of `file://`) meldt de knop dat je eerst moet hosten, omdat een lokale link niet bij anderen werkt.

@@ -428,8 +428,8 @@
             const barlineOffset = state.offset % MEASURE_WIDTH; // Maatstrepen per maat
 
             return (
-                <div className="w-full flex flex-col gap-4">
-                    <div className="flex flex-wrap justify-between items-center gap-x-5 gap-y-2 bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-lg">
+                <div className="w-full flex flex-col gap-2">
+                    <div className="flex flex-wrap justify-between items-center gap-x-4 gap-y-1 bg-slate-800 px-3 py-2 rounded-xl border border-slate-700 shadow-lg">
                         <div className="text-slate-300 font-bold">Score: <span className="text-yellow-400 text-2xl">{Math.floor(state.score)}</span></div>
                         <div className="text-yellow-400 font-bold">Tempo: {tempoBpm} BPM</div>
                         <div className="text-slate-300 font-bold">
@@ -445,7 +445,7 @@
                         </div>
                     </div>
 
-                    <div className="w-full overflow-hidden bg-slate-800/80 rounded-2xl border border-slate-600 relative shadow-2xl h-[220px] flex items-center" ref={containerRef}>
+                    <div className="w-full overflow-hidden bg-slate-800/80 rounded-2xl border border-slate-600 relative shadow-2xl h-[185px] sm:h-[200px] flex items-center" ref={containerRef}>
                         <svg viewBox="0 0 1200 150" className="w-full h-full min-h-[150px]">
                             {/* Achtergrond lijnen (Notenbalk) */}
                             {[40, 55, 70, 85, 100].map(lineY => (
@@ -549,24 +549,14 @@
         };
 
         function App() {
-            // State: practice, sprint, results, scrolling_setup, scrolling, scrolling_results
-            const [mode, setMode] = useState('practice'); 
-            const [currentNote, setCurrentNote] = useState(CHROMATIC_SCALE[6]); 
+            // Alleen de Lichtkrant (scrolling) modus.
+            const [mode, setMode] = useState('scrolling_setup');
+            const [isActive, setIsActive] = useState(false);
             const [valves, setValves] = useState([false, false, false]);
-            const [feedback, setFeedback] = useState(null); 
-            
+
             // Range State
             const [rangeStart, setRangeStart] = useState(6);
             const [rangeEnd, setRangeEnd] = useState(17);
-
-            // Sprint State
-            const [isActive, setIsActive] = useState(false);
-            const [timeLeft, setTimeLeft] = useState(60);
-            const [score, setScore] = useState(0);
-            
-            // Haal highscores uit localStorage als ze er zijn
-            const [highScore, setHighScore] = useState(() => Number(localStorage.getItem('sprintHighScore')) || 0);
-            const [scrollingHighScore, setScrollingHighScore] = useState(() => Number(localStorage.getItem('scrollingHighScore')) || 0);
 
             // Lichtkrant (Scrolling) Settings
             const [tempoBpm, setTempoBpm] = useState(60);
@@ -577,6 +567,7 @@
             const [spaceTrigger, setSpaceTrigger] = useState(0);
             const [scrollingPaused, setScrollingPaused] = useState(false);
             const [scrollError, setScrollError] = useState(null);
+            const [scrollingHighScore, setScrollingHighScore] = useState(() => Number(localStorage.getItem('scrollingHighScore')) || 0);
             const [valveKeys, setValveKeys] = useState(() => {
                 try {
                     const savedKeys = JSON.parse(localStorage.getItem('valveKeys'));
@@ -592,8 +583,6 @@
             const [keyCaptureIndex, setKeyCaptureIndex] = useState(null);
             const [keyBindingMessage, setKeyBindingMessage] = useState('');
 
-            const [flashColor, setFlashColor] = useState('bg-slate-900');
-
             // Hoge precisie referentie voor de ventielen om race condities met snelle toetsaanslagen te voorkomen
             const activeValvesRef = useRef([false, false, false]);
             const actionValvesRef = useRef([false, false, false]);
@@ -604,88 +593,23 @@
             useEffect(() => { if (mode !== 'scrolling' && checkTimerRef.current) { clearTimeout(checkTimerRef.current); checkTimerRef.current = null; } }, [mode]);
             useEffect(() => { localStorage.setItem('valveKeys', JSON.stringify(valveKeys)); }, [valveKeys]);
 
-            useEffect(() => {
-                const minIdx = Math.min(rangeStart, rangeEnd);
-                const maxIdx = Math.max(rangeStart, rangeEnd);
-                const currentIdx = CHROMATIC_SCALE.findIndex(n => n.name === currentNote.name);
-                
-                if (currentIdx < minIdx || currentIdx > maxIdx) {
-                    setCurrentNote(CHROMATIC_SCALE[minIdx]);
-                    setValves([...activeValvesRef.current]);
-                    setFeedback(null);
-                }
-            }, [rangeStart, rangeEnd, currentNote]);
-
-            const pickNewNote = useCallback(() => {
-                const minIdx = Math.min(rangeStart, rangeEnd);
-                const maxIdx = Math.max(rangeStart, rangeEnd);
-                const availableNotes = CHROMATIC_SCALE.slice(minIdx, maxIdx + 1);
-
-                let nextNote;
-                if (availableNotes.length === 1) {
-                    nextNote = availableNotes[0]; 
-                } else {
-                    do {
-                        nextNote = availableNotes[Math.floor(Math.random() * availableNotes.length)];
-                    } while (nextNote.name === currentNote.name);
-                }
-                
-                setCurrentNote(nextNote);
-                // Reset de ventielen voor de volgende ronde (optioneel, maar logisch in practice/sprint)
-                activeValvesRef.current = [false, false, false];
-                setValves([false, false, false]);
-                setFeedback(null);
-            }, [currentNote, rangeStart, rangeEnd]);
-
-            useEffect(() => {
-                let interval = null;
-                if (mode === 'sprint' && isActive && timeLeft > 0) {
-                    interval = setInterval(() => {
-                        setTimeLeft(time => time - 1);
-                    }, 1000);
-                } else if (mode === 'sprint' && timeLeft === 0 && isActive) {
-                    setIsActive(false);
-                    setMode('results');
-                    if (score > highScore) {
-                        setHighScore(score);
-                        localStorage.setItem('sprintHighScore', score);
-                    }
-                }
-                return () => clearInterval(interval);
-            }, [isActive, timeLeft, score, highScore, mode]);
-
-            // Check Answer voor Practice en Sprint
-            const checkAnswerStatic = useCallback((currentValvesState) => {
-                if (mode !== 'practice' && mode !== 'sprint') return;
-                if (!isActive && mode === 'sprint' && timeLeft === 60) return; 
-                if (feedback === 'correct') return; 
-
-                const isCorrect = currentValvesState.every((val, index) => val === currentNote.valves[index]);
-
-                if (isCorrect) {
-                    setFeedback('correct');
-                    setFlashColor('bg-green-900');
-                    if (mode === 'sprint') setScore(s => s + 1);
-                    setTimeout(() => {
-                        setFlashColor('bg-slate-900');
-                        pickNewNote();
-                    }, 400);
-                } else {
-                    setFeedback('incorrect');
-                    setFlashColor('bg-red-900');
-                    setTimeout(() => setFlashColor('bg-slate-900'), 400);
-                    if (mode === 'sprint') setTimeLeft(t => Math.max(0, t - 2)); 
-                }
-            }, [currentNote, mode, isActive, pickNewNote, timeLeft, feedback]);
+            const cancelKeyCapture = useCallback(() => {
+                setKeyCaptureIndex(null);
+                setKeyBindingMessage('Instellen geannuleerd.');
+            }, []);
 
             useEffect(() => {
                 const handleKeyDown = (e) => {
                     const keyCode = getKeyboardCode(e);
                     if (keyCaptureIndex !== null) {
                         e.preventDefault();
+                        if (keyCode === 'Escape') {
+                            cancelKeyCapture();
+                            return;
+                        }
                         const isBindableKey = /^(Key[A-Z]|Digit[0-9]|Numpad[0-9])$/.test(keyCode);
                         if (!isBindableKey) {
-                            setKeyBindingMessage('Kies een letter of cijfer. Spatie is gereserveerd.');
+                            setKeyBindingMessage('Kies een letter of cijfer (of druk op Esc om te annuleren). Spatie is gereserveerd.');
                             return;
                         }
                         if (valveKeys.some((key, index) => key === keyCode && index !== keyCaptureIndex)) {
@@ -694,8 +618,8 @@
                         }
 
                         setValveKeys(current => current.map((key, index) => index === keyCaptureIndex ? keyCode : key));
-                        setKeyCaptureIndex(null);
                         setKeyBindingMessage(`Ventiel ${keyCaptureIndex + 1} ingesteld op ${formatKeyLabel(keyCode)}.`);
+                        setKeyCaptureIndex(null);
                         activeValvesRef.current = [false, false, false];
                         actionValvesRef.current = [false, false, false];
                         setValves([false, false, false]);
@@ -704,9 +628,9 @@
 
                     const target = e.target;
                     if (target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
-                    if (['results', 'scrolling_results', 'scrolling_setup'].includes(mode)) return;
+                    if (mode !== 'scrolling') return;
 
-                    if (mode === 'scrolling' && keyCode === 'Space') {
+                    if (keyCode === 'Space') {
                         e.preventDefault();
                         if (!e.repeat) setSpaceTrigger(trigger => trigger + 1);
                         return;
@@ -715,33 +639,20 @@
                     const valveIndex = valveKeys.indexOf(keyCode);
                     const updated = valveIndex !== -1 && !e.repeat;
                     if (updated) {
+                        e.preventDefault();
                         activeValvesRef.current[valveIndex] = true;
                         actionValvesRef.current = [...activeValvesRef.current];
-                    }
-
-                    if (updated) {
-                        e.preventDefault();
                         setValves([...activeValvesRef.current]);
-                        if (mode === 'scrolling') {
-                            if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
-                            checkTimerRef.current = setTimeout(() => setActionTrigger(trigger => trigger + 1), 120);
-                        }
-                    }
-
-                    if ((keyCode === 'Space' || keyCode === 'Enter') && mode !== 'scrolling') {
-                        e.preventDefault(); 
-                        checkAnswerStatic(activeValvesRef.current);
+                        if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+                        checkTimerRef.current = setTimeout(() => setActionTrigger(trigger => trigger + 1), 120);
                     }
                 };
 
                 const handleKeyUp = (e) => {
-                    if (['results', 'scrolling_results', 'scrolling_setup'].includes(mode)) return;
-
+                    if (mode !== 'scrolling') return;
                     const valveIndex = valveKeys.indexOf(getKeyboardCode(e));
-                    const updated = valveIndex !== -1;
-                    if (updated) activeValvesRef.current[valveIndex] = false;
-
-                    if (updated) {
+                    if (valveIndex !== -1) {
+                        activeValvesRef.current[valveIndex] = false;
                         setValves([...activeValvesRef.current]);
                     }
                 };
@@ -752,7 +663,7 @@
                     window.removeEventListener('keydown', handleKeyDown);
                     window.removeEventListener('keyup', handleKeyUp);
                 };
-            }, [checkAnswerStatic, keyCaptureIndex, mode, valveKeys]);
+            }, [cancelKeyCapture, keyCaptureIndex, mode, valveKeys]);
 
             const scheduleCheck = useCallback(() => {
                 if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
@@ -771,26 +682,14 @@
                 setValves([...activeValvesRef.current]);
             };
 
-            const forceAction = () => {
-                if (mode === 'scrolling') setActionTrigger(trigger => trigger + 1);
-                else checkAnswerStatic(activeValvesRef.current);
-            };
-
-            // Menu navigatie
-            const startSprint = () => {
-                setMode('sprint'); setScore(0); setTimeLeft(60); setIsActive(true);
-                setScrollingPaused(false); setScrollError(null);
-                activeValvesRef.current = [false, false, false]; setValves([false, false, false]);
+            const backToSetup = () => {
+                setMode('scrolling_setup');
+                setIsActive(false);
+                setScrollingPaused(false);
+                setScrollError(null);
+                activeValvesRef.current = [false, false, false];
                 actionValvesRef.current = [false, false, false];
-                pickNewNote();
-            };
-
-            const resetToPractice = () => {
-                setMode('practice'); setIsActive(false); setTimeLeft(60); setScore(0);
-                setScrollingPaused(false); setScrollError(null);
-                activeValvesRef.current = [false, false, false]; setValves([false, false, false]);
-                actionValvesRef.current = [false, false, false];
-                pickNewNote();
+                setValves([false, false, false]);
             };
 
             const startLichtkrant = () => {
@@ -798,8 +697,9 @@
                 setIsActive(true);
                 setScrollingPaused(false);
                 setScrollError(null);
-                activeValvesRef.current = [false, false, false]; setValves([false, false, false]);
+                activeValvesRef.current = [false, false, false];
                 actionValvesRef.current = [false, false, false];
+                setValves([false, false, false]);
             };
 
             const handleScrollingGameOver = useCallback((stats) => {
@@ -827,364 +727,326 @@
             const resumeScrolling = useCallback(() => setScrollingPaused(false), []);
 
             return (
-                <div className={`min-h-screen transition-colors duration-300 flex flex-col items-center py-6 px-4 ${flashColor}`}>
-                    
-                    {/* Header */}
-                    <header className="max-w-4xl w-full text-center mb-6">
-                        <h1 className="text-3xl md:text-5xl font-extrabold mb-2 flex items-center justify-center gap-3 text-yellow-400">
-                        <Music size={36} /> Trompet Grepen
-                        </h1>
-                        <p className="text-slate-300 text-sm md:text-lg">Automatiseer je vingers voor de chromatische toonladder</p>
-                    </header>
+                <div className="min-h-[calc(100vh-53px)] flex flex-col items-center justify-center px-3 py-2 sm:px-4 sm:py-3">
 
-                    {/* Hoofdmenu (Niet in gameplay) */}
-                    {['practice', 'sprint', 'scrolling_setup'].includes(mode) && (
-                        <div className="flex flex-col gap-4 mb-6 max-w-2xl w-full">
-                            {/* Oefenbereik instellen */}
-                            <div className="bg-slate-800 rounded-2xl p-4 shadow-xl border border-slate-700">
-                                <h3 className="text-slate-300 font-bold mb-3 flex items-center gap-2">
-                                <Settings2 size={18} /> Oefenbereik (Voor alle modes)
-                                </h3>
-                                <div className="flex items-center gap-3">
-                                <select 
-                                    className="flex-1 bg-slate-900 border border-slate-600 text-white rounded-xl p-3 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
-                                    value={rangeStart} onChange={(e) => setRangeStart(Number(e.target.value))}
-                                >
-                                    {CHROMATIC_SCALE.map((note, idx) => <option key={`start-${idx}`} value={idx}>{note.name}</option>)}
-                                </select>
-                                <span className="text-slate-400 font-medium">tot</span>
-                                <select 
-                                    className="flex-1 bg-slate-900 border border-slate-600 text-white rounded-xl p-3 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
-                                    value={rangeEnd} onChange={(e) => setRangeEnd(Number(e.target.value))}
-                                >
-                                    {CHROMATIC_SCALE.map((note, idx) => <option key={`end-${idx}`} value={idx}>{note.name}</option>)}
-                                </select>
-                                </div>
-                            </div>
-
-                            <div className="bg-slate-800 rounded-2xl p-4 shadow-xl border border-slate-700">
-                                <h3 className="text-slate-300 font-bold mb-2 flex items-center gap-2">
-                                    <Settings2 size={18} /> Toetsen voor ventielen
-                                </h3>
-                                <p className="text-slate-400 text-sm mb-3">
-                                    Kies een ventiel en druk daarna op een letter of cijfer. De spatiebalk blijft gereserveerd.
-                                </p>
-                                <div className="grid grid-cols-3 gap-2">
-                                    {valveKeys.map((keyCode, index) => (
-                                        <button
-                                            key={`valve-key-${index}`}
-                                            onClick={() => {
-                                                setKeyCaptureIndex(index);
-                                                setKeyBindingMessage(`Druk op de gewenste toets voor ventiel ${index + 1}.`);
-                                            }}
-                                            className={`py-3 rounded-xl border font-bold transition-colors ${keyCaptureIndex === index
-                                                ? 'bg-yellow-500/20 border-yellow-500 text-yellow-300'
-                                                : 'bg-slate-900 border-slate-600 text-white hover:border-yellow-500'}`}
-                                        >
-                                            V{index + 1}: {keyCaptureIndex === index ? 'Druk toets…' : formatKeyLabel(keyCode)}
-                                        </button>
-                                    ))}
-                                </div>
-                                {keyBindingMessage && <p className="text-yellow-300 text-xs mt-3" role="status">{keyBindingMessage}</p>}
-                            </div>
-
-                            {/* Mode Selectie Knoppen */}
-                            <div className="bg-slate-800 rounded-2xl p-2 flex flex-wrap gap-2 shadow-xl border border-slate-700">
-                                <button onClick={resetToPractice} className={`flex-1 min-w-[120px] py-3 px-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${mode === 'practice' ? 'bg-yellow-500 text-slate-900 shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
-                                    <Music size={18} /> Oefen
-                                </button>
-                                <button onClick={startSprint} className={`flex-1 min-w-[120px] py-3 px-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${mode === 'sprint' ? 'bg-yellow-500 text-slate-900 shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
-                                    <Timer size={18} /> Sprint
-                                </button>
-                                <button onClick={() => setMode('scrolling_setup')} className={`flex-1 min-w-[120px] py-3 px-2 rounded-xl flex items-center justify-center gap-2 font-bold transition-all ${mode === 'scrolling_setup' ? 'bg-yellow-500 text-slate-900 shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-700'}`}>
-                                    <FastForward size={18} /> Lichtkrant
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Lichtkrant Setup Scherm */}
+                    {/* Instellingen (alles op één scherm) */}
                     {mode === 'scrolling_setup' && (
-                        <div className="max-w-2xl w-full bg-slate-800 rounded-3xl shadow-2xl p-6 border border-slate-700">
-                            <h2 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                                <FastForward className="text-yellow-400" /> Instellingen Lichtkrant
-                            </h2>
-                            
-                            <div className="space-y-6 mb-8">
-                                <div>
-                                    <label htmlFor="scrolling-sequence" className="block text-slate-300 font-bold mb-2">
-                                        Notenreeks
-                                    </label>
-                                    <select
-                                        id="scrolling-sequence"
-                                        value={sequenceMode}
-                                        onChange={(e) => setSequenceMode(e.target.value)}
-                                        className="w-full bg-slate-900 border border-slate-600 text-white rounded-xl p-3 focus:outline-none focus:border-yellow-500 cursor-pointer"
-                                    >
-                                        <option value="random">Willekeurige noten</option>
-                                        <option value="major">Gewone toonladder (majeur), op en neer</option>
-                                        <option value="chromatic">Chromatische toonladder, op en neer</option>
-                                    </select>
-                                    {sequenceMode !== 'random' && (
-                                        <p className="text-slate-400 text-xs mt-2">
-                                            De toonladder loopt door het ingestelde oefenbereik. Bij majeur is de laagste noot de grondtoon; toonladdermodi bevatten geen rusten.
-                                        </p>
-                                    )}
+                        <>
+                            <header className="text-center mb-3">
+                                <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold flex items-center justify-center gap-2 text-yellow-400">
+                                    <Music size={28} /> Trompet Grepen
+                                </h1>
+                                <p className="text-slate-400 text-xs sm:text-sm mt-0.5">Lichtkrant · automatiseer je vingers voor de chromatische toonladder</p>
+                            </header>
+
+                            <div className="flex flex-col gap-3 w-full max-w-5xl">
+                                <div className="grid md:grid-cols-2 gap-3 items-start">
+                                    <div className="flex flex-col gap-3">
+                                        {/* Oefenbereik instellen */}
+                                        <div className="bg-slate-800 rounded-2xl p-3.5 shadow-xl border border-slate-700">
+                                            <h3 className="text-slate-300 font-bold mb-2 flex items-center gap-2 text-sm sm:text-base">
+                                                <Settings2 size={16} /> Oefenbereik
+                                            </h3>
+                                            <div className="flex items-center gap-2">
+                                                <select
+                                                    aria-label="Laagste noot"
+                                                    className="flex-1 min-w-0 bg-slate-900 border border-slate-600 text-white rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
+                                                    value={rangeStart} onChange={(e) => setRangeStart(Number(e.target.value))}
+                                                >
+                                                    {CHROMATIC_SCALE.map((note, idx) => <option key={`start-${idx}`} value={idx}>{note.name}</option>)}
+                                                </select>
+                                                <span className="text-slate-400 font-medium text-sm">tot</span>
+                                                <select
+                                                    aria-label="Hoogste noot"
+                                                    className="flex-1 min-w-0 bg-slate-900 border border-slate-600 text-white rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
+                                                    value={rangeEnd} onChange={(e) => setRangeEnd(Number(e.target.value))}
+                                                >
+                                                    {CHROMATIC_SCALE.map((note, idx) => <option key={`end-${idx}`} value={idx}>{note.name}</option>)}
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        {/* Toetsen voor ventielen */}
+                                        <div className="bg-slate-800 rounded-2xl p-3.5 shadow-xl border border-slate-700">
+                                            <h3 className="text-slate-300 font-bold mb-1.5 flex items-center gap-2 text-sm sm:text-base">
+                                                <Settings2 size={16} /> Toetsen voor ventielen
+                                            </h3>
+                                            <p className="text-slate-400 text-xs mb-2">
+                                                Kies een ventiel en druk daarna op een letter of cijfer. De spatiebalk blijft gereserveerd.
+                                            </p>
+                                            <div className="grid grid-cols-3 gap-2">
+                                                {valveKeys.map((keyCode, index) => (
+                                                    <button
+                                                        key={`valve-key-${index}`}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            if (keyCaptureIndex === index) {
+                                                                cancelKeyCapture();
+                                                                return;
+                                                            }
+                                                            setKeyCaptureIndex(index);
+                                                            setKeyBindingMessage(`Druk op de gewenste toets voor ventiel ${index + 1}.`);
+                                                        }}
+                                                        className={`py-2.5 px-1 rounded-xl border font-bold transition-colors text-sm ${keyCaptureIndex === index
+                                                            ? 'bg-yellow-500/20 border-yellow-500 text-yellow-300'
+                                                            : 'bg-slate-900 border-slate-600 text-white hover:border-yellow-500'}`}
+                                                    >
+                                                        V{index + 1}: {keyCaptureIndex === index ? 'Druk toets…' : formatKeyLabel(keyCode)}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                            {keyCaptureIndex !== null ? (
+                                                <div className="flex items-center justify-between gap-2 mt-2">
+                                                    <p className="text-yellow-300 text-xs" role="status">
+                                                        {keyBindingMessage || `Druk op de gewenste toets voor ventiel ${keyCaptureIndex + 1}.`}
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={cancelKeyCapture}
+                                                        className="shrink-0 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold flex items-center gap-1"
+                                                    >
+                                                        <XCircle size={14} /> Annuleren
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                keyBindingMessage && <p className="text-yellow-300 text-xs mt-2" role="status">{keyBindingMessage}</p>
+                                            )}
+                                            <p className="text-slate-500 text-[11px] mt-1.5">
+                                                Annuleren: klik op <strong>Annuleren</strong>, klik hetzelfde ventiel nogmaals of druk op <kbd className="bg-slate-700 px-1 rounded font-mono">Esc</kbd>.
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Lichtkrant instellingen */}
+                                    <div className="bg-slate-800 rounded-2xl p-3.5 shadow-xl border border-slate-700">
+                                        <h3 className="text-slate-300 font-bold mb-2.5 flex items-center gap-2 text-sm sm:text-base">
+                                            <FastForward size={18} className="text-yellow-400" /> Instellingen Lichtkrant
+                                        </h3>
+
+                                        <div className="space-y-3">
+                                            <div>
+                                                <label htmlFor="scrolling-sequence" className="block text-slate-300 font-bold mb-1 text-sm">
+                                                    Notenreeks
+                                                </label>
+                                                <select
+                                                    id="scrolling-sequence"
+                                                    value={sequenceMode}
+                                                    onChange={(e) => setSequenceMode(e.target.value)}
+                                                    className="w-full bg-slate-900 border border-slate-600 text-white rounded-xl px-3 py-2.5 focus:outline-none focus:border-yellow-500 cursor-pointer text-sm"
+                                                >
+                                                    <option value="random">Willekeurige noten</option>
+                                                    <option value="major">Gewone toonladder (majeur), op en neer</option>
+                                                    <option value="chromatic">Chromatische toonladder, op en neer</option>
+                                                </select>
+                                                {sequenceMode !== 'random' && (
+                                                    <p className="text-slate-400 text-[11px] mt-1">
+                                                        De toonladder loopt door het ingestelde oefenbereik. Bij majeur is de laagste noot de grondtoon; toonladdermodi bevatten geen rusten.
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div>
+                                                <label className="flex justify-between text-slate-300 font-bold mb-1 text-sm">
+                                                    <span>Tempo</span>
+                                                    <span className="text-yellow-400">{tempoBpm} BPM</span>
+                                                </label>
+                                                <div className="flex items-center gap-2">
+                                                    <button
+                                                        type="button"
+                                                        aria-label="Tempo 10 BPM lager"
+                                                        onClick={() => setTempoBpm(bpm => Math.max(40, bpm - 10))}
+                                                        disabled={tempoBpm <= 40}
+                                                        className="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-bold text-sm disabled:opacity-40"
+                                                    >−10</button>
+                                                    <input
+                                                        type="range" min="40" max="240" step="10"
+                                                        value={tempoBpm}
+                                                        onChange={(e) => setTempoBpm(Number(e.target.value))}
+                                                        aria-label="Tempo in BPM"
+                                                        className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-400"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        aria-label="Tempo 10 BPM hoger"
+                                                        onClick={() => setTempoBpm(bpm => Math.min(240, bpm + 10))}
+                                                        disabled={tempoBpm >= 240}
+                                                        className="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-bold text-sm disabled:opacity-40"
+                                                    >+10</button>
+                                                </div>
+                                                <div className="flex justify-between text-[11px] text-slate-500 mt-1">
+                                                    <span>40 BPM</span><span>240 BPM</span>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <label className="flex justify-between text-slate-300 font-bold mb-1 text-sm">
+                                                    <span>Grootte Doelvenster</span>
+                                                    <span className="text-yellow-400">{windowSize === 60 ? 'Klein (Moeilijk)' : windowSize === 100 ? 'Normaal' : 'Groot (Makkelijk)'}</span>
+                                                </label>
+                                                <div className="flex gap-2">
+                                                    {[
+                                                        { val: 60, label: 'Klein' },
+                                                        { val: 100, label: 'Normaal' },
+                                                        { val: 160, label: 'Groot' }
+                                                    ].map(opt => (
+                                                        <button
+                                                            key={opt.val}
+                                                            type="button"
+                                                            onClick={() => setWindowSize(opt.val)}
+                                                            className={`flex-1 py-1.5 rounded-lg font-bold border transition-colors text-sm ${windowSize === opt.val ? 'bg-yellow-500/20 border-yellow-500 text-yellow-400' : 'border-slate-600 text-slate-400 hover:border-slate-500'}`}
+                                                        >
+                                                            {opt.label}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
 
-                                <div>
-                                    <label className="flex justify-between text-slate-300 font-bold mb-2">
-                                        <span>Tempo</span>
-                                        <span className="text-yellow-400">{tempoBpm} BPM</span>
-                                    </label>
-                                    <div className="flex items-center gap-3">
-                                        <button
-                                            type="button"
-                                            aria-label="Tempo 10 BPM lager"
-                                            onClick={() => setTempoBpm(bpm => Math.max(40, bpm - 10))}
-                                            disabled={tempoBpm <= 40}
-                                            className="px-3 py-2 rounded-lg bg-slate-700 text-white font-bold disabled:opacity-40"
-                                        >−10</button>
-                                        <input 
-                                            type="range" min="40" max="240" step="10" 
-                                            value={tempoBpm} 
-                                            onChange={(e) => setTempoBpm(Number(e.target.value))}
-                                            aria-label="Tempo in BPM"
-                                            className="flex-1 h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-yellow-400"
-                                        />
-                                        <button
-                                            type="button"
-                                            aria-label="Tempo 10 BPM hoger"
-                                            onClick={() => setTempoBpm(bpm => Math.min(240, bpm + 10))}
-                                            disabled={tempoBpm >= 240}
-                                            className="px-3 py-2 rounded-lg bg-slate-700 text-white font-bold disabled:opacity-40"
-                                        >+10</button>
-                                    </div>
-                                    <div className="flex justify-between text-xs text-slate-500 mt-2">
-                                        <span>40 BPM</span><span>240 BPM</span>
-                                    </div>
-                                </div>
-                                
-                                <div>
-                                    <label className="flex justify-between text-slate-300 font-bold mb-2">
-                                        <span>Grootte Doelvenster</span>
-                                        <span className="text-yellow-400">{windowSize === 60 ? 'Klein (Moeilijk)' : windowSize === 100 ? 'Normaal' : 'Groot (Makkelijk)'}</span>
-                                    </label>
-                                    <div className="flex gap-2">
-                                        {[
-                                            { val: 60, label: 'Klein' },
-                                            { val: 100, label: 'Normaal' },
-                                            { val: 160, label: 'Groot' }
-                                        ].map(opt => (
-                                            <button 
-                                                key={opt.val}
-                                                onClick={() => setWindowSize(opt.val)}
-                                                className={`flex-1 py-2 rounded-lg font-bold border transition-colors ${windowSize === opt.val ? 'bg-yellow-500/20 border-yellow-500 text-yellow-400' : 'border-slate-600 text-slate-400 hover:border-slate-500'}`}
-                                            >
-                                                {opt.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
+                                <button
+                                    type="button"
+                                    onClick={startLichtkrant}
+                                    className="w-full py-3.5 bg-green-500 hover:bg-green-600 text-white rounded-2xl text-lg sm:text-xl font-bold shadow-lg shadow-green-500/30 transition-all flex justify-center items-center gap-2"
+                                >
+                                    Start 100 Noten <Play size={22} />
+                                </button>
                             </div>
-
-                            <button 
-                                onClick={startLichtkrant}
-                                className="w-full py-4 bg-green-500 hover:bg-green-600 text-white rounded-2xl text-xl font-bold shadow-lg shadow-green-500/30 transition-all flex justify-center items-center gap-2"
-                            >
-                                Start 100 Noten <Play size={24} />
-                            </button>
-                        </div>
+                        </>
                     )}
 
                     {/* Lichtkrant Gameplay */}
                     {mode === 'scrolling' && (
-                        <div className="max-w-4xl w-full">
-                            <div className="flex justify-end mb-3">
+                        <div className="max-w-4xl w-full flex flex-col">
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <h2 className="text-sm sm:text-base font-bold text-yellow-400 flex items-center gap-2">
+                                    <FastForward size={18} /> Lichtkrant
+                                </h2>
                                 <button
-                                    onClick={resetToPractice}
-                                    className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-2"
+                                    type="button"
+                                    onClick={backToSetup}
+                                    className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors flex items-center gap-2 text-xs sm:text-sm"
                                 >
-                                    <XCircle size={18} /> Stop / Terug naar menu
+                                    <XCircle size={16} /> Stop / Terug naar menu
                                 </button>
                             </div>
-                            {scrollingPaused && (
-                                <div className={`mb-4 rounded-2xl border p-5 text-center shadow-lg ${scrollError ? 'bg-red-950/90 border-red-500' : 'bg-slate-800 border-yellow-500'}`} role="alert">
-                                    {scrollError ? (
-                                        <>
-                                            <h2 className="text-xl font-black text-white mb-2">
-                                                {scrollError.isMissed ? 'Gemist' : 'Fout'} — {scrollError.noteName}
-                                            </h2>
-                                            <p className="text-slate-200">
-                                                {scrollError.isRest
-                                                    ? 'Dit was een rust. Laat alle ventielen los en druk op Spatie om verder te gaan.'
-                                                    : `Juiste combinatie: ${scrollError.valves.map((isDown, index) => isDown ? `V${index + 1} (${formatKeyLabel(valveKeys[index])})` : null).filter(Boolean).join(' + ') || 'geen ventielen'}.`}
-                                            </p>
-                                            {!scrollError.isRest && (
-                                                <p className="text-slate-300 text-sm mt-1">
-                                                    {scrollError.valves.every(v => !v)
-                                                        ? 'Laat alle ventielen los en druk op Spatie om verder te gaan.'
-                                                        : 'Druk de juiste toetscombinatie in om verder te gaan.'}
-                                                </p>
+
+                            <div className="relative">
+                                <ScrollingStaff
+                                    isActive={isActive}
+                                    isPaused={scrollingPaused}
+                                    errorInfo={scrollError}
+                                    tempoBpm={tempoBpm}
+                                    sequenceMode={sequenceMode}
+                                    windowSize={windowSize}
+                                    rangeStart={rangeStart}
+                                    rangeEnd={rangeEnd}
+                                    onGameOver={handleScrollingGameOver}
+                                    onMistake={handleScrollMistake}
+                                    onResolveMistake={resolveScrollMistake}
+                                    onManualPause={pauseScrolling}
+                                    onManualResume={resumeScrolling}
+                                    actionTrigger={actionTrigger}
+                                    spaceTrigger={spaceTrigger}
+                                    activeValvesRef={activeValvesRef}
+                                    actionValvesRef={actionValvesRef}
+                                />
+
+                                {scrollingPaused && (
+                                    <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-slate-950/85 p-3" role="alert">
+                                        <div className={`w-full max-w-xl rounded-2xl border p-4 text-center shadow-lg ${scrollError ? 'bg-red-950/95 border-red-500' : 'bg-slate-800 border-yellow-500'}`}>
+                                            {scrollError ? (
+                                                <>
+                                                    <h2 className="text-lg sm:text-xl font-black text-white mb-1">
+                                                        {scrollError.isMissed ? 'Gemist' : 'Fout'} — {scrollError.noteName}
+                                                    </h2>
+                                                    <p className="text-slate-200 text-sm sm:text-base">
+                                                        {scrollError.isRest
+                                                            ? 'Dit was een rust. Laat alle ventielen los en druk op Spatie om verder te gaan.'
+                                                            : `Juiste combinatie: ${scrollError.valves.map((isDown, index) => isDown ? `V${index + 1} (${formatKeyLabel(valveKeys[index])})` : null).filter(Boolean).join(' + ') || 'geen ventielen'}.`}
+                                                    </p>
+                                                    {!scrollError.isRest && (
+                                                        <p className="text-slate-300 text-xs sm:text-sm mt-1">
+                                                            {scrollError.valves.every(v => !v)
+                                                                ? 'Laat alle ventielen los en druk op Spatie om verder te gaan.'
+                                                                : 'Druk de juiste toetscombinatie in om verder te gaan.'}
+                                                        </p>
+                                                    )}
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <h2 className="text-lg sm:text-xl font-black text-white mb-1">Gepauzeerd</h2>
+                                                    <p className="text-slate-300 text-sm sm:text-base">Druk op Spatie om verder te gaan.</p>
+                                                </>
                                             )}
-                                        </>
-                                    ) : (
-                                        <>
-                                            <h2 className="text-xl font-black text-white mb-1">Gepauzeerd</h2>
-                                            <p className="text-slate-300">Druk op Spatie om verder te gaan.</p>
-                                        </>
-                                    )}
-                                </div>
-                            )}
-                            <ScrollingStaff 
-                                isActive={isActive} 
-                                isPaused={scrollingPaused}
-                                errorInfo={scrollError}
-                                tempoBpm={tempoBpm} 
-                                sequenceMode={sequenceMode}
-                                windowSize={windowSize} 
-                                rangeStart={rangeStart} 
-                                rangeEnd={rangeEnd} 
-                                onGameOver={handleScrollingGameOver}
-                                onMistake={handleScrollMistake}
-                                onResolveMistake={resolveScrollMistake}
-                                onManualPause={pauseScrolling}
-                                onManualResume={resumeScrolling}
-                                actionTrigger={actionTrigger}
-                                spaceTrigger={spaceTrigger}
-                                activeValvesRef={activeValvesRef}
-                                actionValvesRef={actionValvesRef}
-                            />
-                        </div>
-                    )}
-
-                    {/* Practice & Sprint Gameplay */}
-                    {(mode === 'practice' || mode === 'sprint') && (
-                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-700">
-                        
-                        <div className="flex justify-between items-center p-4 bg-slate-900/50 border-b border-slate-700">
-                            {mode === 'sprint' ? (
-                            <>
-                                <div className={`flex items-center gap-2 text-xl font-bold ${timeLeft < 10 ? 'text-red-500 animate-pulse' : 'text-yellow-400'}`}>
-                                <Timer size={24} /> {timeLeft}s
-                                </div>
-                                <div className="text-xl font-bold text-white">Score: {score}</div>
-                            </>
-                            ) : (
-                            <div className="w-full text-center text-slate-400 font-medium text-sm">
-                                Oefenmodus - Geen tijdslimiet
-                            </div>
-                            )}
-                        </div>
-
-                        <div className="py-8 px-6 text-center relative">
-                            {feedback === 'incorrect' && (
-                            <div className="absolute top-4 left-0 right-0 flex justify-center animate-bounce z-10">
-                                <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-bold flex items-center gap-2 shadow-lg">
-                                <XCircle size={16} /> Fout! Correct was: {currentNote.valves.map((v, i) => v ? i+1 : '').filter(String).join(', ') || '0'}
-                                </span>
-                            </div>
-                            )}
-                            <StaffDisplay note={currentNote} />
-                            <h2 className="text-4xl font-black mb-2 text-white">{currentNote.name}</h2>
-                            <p className="text-slate-400 text-base">{currentNote.desc}</p>
-                        </div>
-                        </main>
-                    )}
-
-                    {/* Resultaten Schermen */}
-                    {mode === 'results' && (
-                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl p-8 text-center border border-slate-700">
-                            <Timer size={64} className="mx-auto text-yellow-400 mb-4" />
-                            <h2 className="text-3xl font-black mb-2">Tijd is om!</h2>
-                            <div className="bg-slate-900 rounded-2xl p-6 my-6">
-                                <p className="text-slate-400 mb-2">Jouw Score</p>
-                                <p className="text-6xl font-black text-yellow-400 mb-4">{score}</p>
-                                <p className="text-slate-300">Hoogste score: {highScore}</p>
-                            </div>
-                            <button onClick={startSprint} className="w-full py-4 bg-yellow-500 hover:bg-yellow-400 text-slate-900 rounded-2xl text-xl font-bold mb-4 shadow-lg flex justify-center gap-2">
-                                Opnieuw <RotateCcw size={24} />
-                            </button>
-                            <button onClick={resetToPractice} className="w-full py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-2xl text-lg font-bold">Terug Menu</button>
-                        </main>
-                    )}
-
-                    {mode === 'scrolling_results' && scrollStats && (
-                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl p-8 text-center border border-slate-700">
-                            <FastForward size={64} className="mx-auto text-yellow-400 mb-4" />
-                            <h2 className="text-3xl font-black mb-2">Lichtkrant Voltooid!</h2>
-                            <div className="bg-slate-900 rounded-2xl p-6 my-6 text-left space-y-3">
-                                <div className="text-center border-b border-slate-700 pb-4 mb-4">
-                                    <p className="text-slate-400 mb-1">Eindscore</p>
-                                    <p className="text-5xl font-black text-yellow-400">{Math.floor(scrollStats.score)}</p>
-                                    <p className="text-xs text-slate-500 mt-2">Hoogste score: {scrollingHighScore}</p>
-                                </div>
-                                <div className="flex justify-between text-lg"><span className="text-slate-300">Correct:</span> <span className="text-green-400 font-bold">{scrollStats.hits}</span></div>
-                                <div className="flex justify-between text-lg"><span className="text-slate-300">Fout ingedrukt:</span> <span className="text-red-400 font-bold">{scrollStats.errors}</span></div>
-                                <div className="flex justify-between text-lg"><span className="text-slate-300">Compleet gemist:</span> <span className="text-slate-500 font-bold">{scrollStats.misses}</span></div>
-                                {scrollStats.restsPassed > 0 && <div className="flex justify-between text-lg"><span className="text-slate-300">Rusten gepasseerd:</span> <span className="text-slate-400 font-bold">{scrollStats.restsPassed}</span></div>}
-                            </div>
-                            <button onClick={startLichtkrant} className="w-full py-4 bg-yellow-500 hover:bg-yellow-400 text-slate-900 rounded-2xl text-xl font-bold mb-4 shadow-lg flex justify-center gap-2">
-                                Opnieuw Spelen <RotateCcw size={24} />
-                            </button>
-                            <button onClick={resetToPractice} className="w-full py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-2xl text-lg font-bold">Instellingen / Menu</button>
-                        </main>
-                    )}
-
-                    {/* Ventielen (Zichtbaar tijdens alle actieve gameplay modes) */}
-                    {['practice', 'sprint', 'scrolling'].includes(mode) && (
-                        <div className="max-w-2xl w-full pb-10 px-6 mt-8">
-                            <div className="flex justify-center gap-4 sm:gap-10 mb-8 relative max-w-md mx-auto">
-                                <div className="absolute top-1/2 left-8 right-8 h-4 bg-gradient-to-b from-yellow-300 to-yellow-600 rounded shadow-inner -z-10 transform -translate-y-1/2"></div>
-                                {[0, 1, 2].map((valveIndex) => (
-                                    <div key={valveIndex} className="flex flex-col items-center">
-                                    <button
-                                        onMouseDown={() => pressValve(valveIndex)}
-                                        onMouseUp={() => releaseValve(valveIndex)}
-                                        onMouseLeave={() => releaseValve(valveIndex)}
-                                        className={`w-16 h-24 sm:w-20 sm:h-28 rounded-t-xl border-4 transition-all duration-75 relative shadow-lg
-                                        ${valves[valveIndex] 
-                                            ? 'bg-yellow-600 border-yellow-700 translate-y-6 shadow-none' 
-                                            : 'bg-gradient-to-b from-yellow-200 to-yellow-500 border-yellow-600 -translate-y-2'
-                                        }`}
-                                    >
-                                        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-10 h-4 rounded-full bg-white opacity-40"></div>
-                                    </button>
-                                    <span className="mt-8 font-bold text-slate-400">V{valveIndex + 1}</span>
+                                        </div>
                                     </div>
-                                ))}
+                                )}
                             </div>
 
-                            {mode !== 'scrolling' && (
-                            <button 
-                                onClick={forceAction}
-                                className={`max-w-md mx-auto w-full py-4 sm:py-5 rounded-2xl text-xl font-bold transition-all flex justify-center items-center gap-2
-                                ${(mode === 'sprint' && !isActive) 
-                                    ? 'bg-green-500 hover:bg-green-600 text-white shadow-green-500/50' 
-                                    : 'bg-blue-600 hover:bg-blue-500 text-white shadow-blue-500/50'
-                                } shadow-lg active:scale-95`}
-                            >
-                                {(mode === 'sprint' && !isActive) ? (
-                                    <>Start Sprint <Play size={24} /></>
-                                ) : (
-                                    <>BEVESTIG (Enter/Spatie) <CheckCircle2 size={24} /></>
-                                )}
-                            </button>
-                            )}
-                            
-                            <p className="text-center text-slate-500 text-xs sm:text-sm mt-6">
-                                Toetsenbord bediening sterk aangeraden:<br className="sm:hidden" />
-                                {valveKeys.map((keyCode, index) => (
-                                    <kbd key={`key-hint-${index}`} className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">
-                                        {formatKeyLabel(keyCode)}
-                                    </kbd>
-                                ))}
-                                {mode === 'scrolling'
-                                    ? <> en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Spatiebalk</kbd> (pauze / hervat)</>
-                                    : <> en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Enter / Spatie</kbd></>}
-                                {mode === 'scrolling' && <><br />Bij een noot zonder ventielen: niets indrukken.</>}
-                            </p>
+                            {/* Ventielen */}
+                            <div className="w-full pt-2 px-2">
+                                <div className="flex justify-center gap-10 sm:gap-16 mb-1 relative max-w-md mx-auto">
+                                    <div className="absolute top-1/2 left-8 right-8 h-4 bg-gradient-to-b from-yellow-300 to-yellow-600 rounded shadow-inner -z-10 transform -translate-y-1/2"></div>
+                                    {[0, 1, 2].map((valveIndex) => (
+                                        <div key={valveIndex} className="flex flex-col items-center">
+                                            <button
+                                                type="button"
+                                                aria-label={`Ventiel ${valveIndex + 1}`}
+                                                onMouseDown={() => pressValve(valveIndex)}
+                                                onMouseUp={() => releaseValve(valveIndex)}
+                                                onMouseLeave={() => releaseValve(valveIndex)}
+                                                onTouchStart={(e) => { e.preventDefault(); pressValve(valveIndex); }}
+                                                onTouchEnd={(e) => { e.preventDefault(); releaseValve(valveIndex); }}
+                                                onTouchCancel={() => releaseValve(valveIndex)}
+                                                className={`w-14 h-16 sm:w-16 sm:h-20 rounded-t-xl border-4 transition-all duration-75 relative shadow-lg
+                                                ${valves[valveIndex]
+                                                    ? 'bg-yellow-600 border-yellow-700 translate-y-4 shadow-none'
+                                                    : 'bg-gradient-to-b from-yellow-200 to-yellow-500 border-yellow-600 -translate-y-1'
+                                                }`}
+                                            >
+                                                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-9 h-3.5 rounded-full bg-white opacity-40"></div>
+                                            </button>
+                                            <span className="mt-5 font-bold text-slate-400">V{valveIndex + 1}</span>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <p className="text-center text-slate-500 text-[11px] sm:text-xs mt-0.5">
+                                    Toetsenbord bediening sterk aangeraden:<br className="sm:hidden" />
+                                    {valveKeys.map((keyCode, index) => (
+                                        <kbd key={`key-hint-${index}`} className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">
+                                            {formatKeyLabel(keyCode)}
+                                        </kbd>
+                                    ))}
+                                    en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Spatiebalk</kbd> (pauze / hervat)
+                                    <br />Bij een noot zonder ventielen: niets indrukken.
+                                </p>
+                            </div>
                         </div>
+                    )}
+
+                    {/* Resultaatscherm Lichtkrant */}
+                    {mode === 'scrolling_results' && scrollStats && (
+                        <main className="max-w-md w-full bg-slate-800 rounded-3xl shadow-2xl p-5 sm:p-6 text-center border border-slate-700">
+                            <FastForward size={48} className="mx-auto text-yellow-400 mb-2" />
+                            <h2 className="text-2xl sm:text-3xl font-black mb-2">Lichtkrant Voltooid!</h2>
+                            <div className="bg-slate-900 rounded-2xl p-4 my-4 text-left space-y-2">
+                                <div className="text-center border-b border-slate-700 pb-3 mb-2">
+                                    <p className="text-slate-400 text-sm mb-0.5">Eindscore</p>
+                                    <p className="text-4xl sm:text-5xl font-black text-yellow-400">{Math.floor(scrollStats.score)}</p>
+                                    <p className="text-xs text-slate-500 mt-1">Hoogste score: {scrollingHighScore}</p>
+                                </div>
+                                <div className="flex justify-between text-base"><span className="text-slate-300">Correct:</span> <span className="text-green-400 font-bold">{scrollStats.hits}</span></div>
+                                <div className="flex justify-between text-base"><span className="text-slate-300">Fout ingedrukt:</span> <span className="text-red-400 font-bold">{scrollStats.errors}</span></div>
+                                <div className="flex justify-between text-base"><span className="text-slate-300">Compleet gemist:</span> <span className="text-slate-500 font-bold">{scrollStats.misses}</span></div>
+                                {scrollStats.restsPassed > 0 && <div className="flex justify-between text-base"><span className="text-slate-300">Rusten gepasseerd:</span> <span className="text-slate-400 font-bold">{scrollStats.restsPassed}</span></div>}
+                            </div>
+                            <button type="button" onClick={startLichtkrant} className="w-full py-3 bg-yellow-500 hover:bg-yellow-400 text-slate-900 rounded-2xl text-lg sm:text-xl font-bold mb-3 shadow-lg flex justify-center items-center gap-2">
+                                Opnieuw Spelen <RotateCcw size={22} />
+                            </button>
+                            <button type="button" onClick={backToSetup} className="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-2xl text-base sm:text-lg font-bold">Instellingen / Menu</button>
+                        </main>
                     )}
                 </div>
             );
