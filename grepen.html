@@ -567,6 +567,7 @@
             const [spaceTrigger, setSpaceTrigger] = useState(0);
             const [scrollingPaused, setScrollingPaused] = useState(false);
             const [scrollError, setScrollError] = useState(null);
+            const [resumeCountdown, setResumeCountdown] = useState(null); // aftelling na het herstellen van een fout
             const [scrollingHighScore, setScrollingHighScore] = useState(() => Number(localStorage.getItem('scrollingHighScore')) || 0);
             const [valveKeys, setValveKeys] = useState(() => {
                 try {
@@ -587,11 +588,48 @@
             const activeValvesRef = useRef([false, false, false]);
             const actionValvesRef = useRef([false, false, false]);
             const checkTimerRef = useRef(null);
+            const resumeTimerRef = useRef(null);
+            const resumeCountdownRef = useRef(null);
 
-            // Cleanup timer bij unmount of bij verlaten scrolling
-            useEffect(() => () => { if (checkTimerRef.current) clearTimeout(checkTimerRef.current); }, []);
-            useEffect(() => { if (mode !== 'scrolling' && checkTimerRef.current) { clearTimeout(checkTimerRef.current); checkTimerRef.current = null; } }, [mode]);
+            // Cleanup timers bij unmount of bij verlaten scrolling
+            useEffect(() => () => {
+                if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+                if (resumeTimerRef.current) clearInterval(resumeTimerRef.current);
+            }, []);
+            useEffect(() => {
+                if (mode !== 'scrolling') {
+                    if (checkTimerRef.current) { clearTimeout(checkTimerRef.current); checkTimerRef.current = null; }
+                    if (resumeTimerRef.current) { clearInterval(resumeTimerRef.current); resumeTimerRef.current = null; }
+                    resumeCountdownRef.current = null;
+                    setResumeCountdown(null);
+                }
+            }, [mode]);
             useEffect(() => { localStorage.setItem('valveKeys', JSON.stringify(valveKeys)); }, [valveKeys]);
+
+            const stopResumeCountdown = useCallback(() => {
+                if (resumeTimerRef.current) { clearInterval(resumeTimerRef.current); resumeTimerRef.current = null; }
+                resumeCountdownRef.current = null;
+                setResumeCountdown(null);
+            }, []);
+
+            const startResumeCountdown = useCallback((seconds = 3) => {
+                if (resumeTimerRef.current) clearInterval(resumeTimerRef.current);
+                let remaining = seconds;
+                resumeCountdownRef.current = remaining;
+                setResumeCountdown(remaining);
+                resumeTimerRef.current = setInterval(() => {
+                    remaining -= 1;
+                    if (remaining <= 0) {
+                        if (resumeTimerRef.current) { clearInterval(resumeTimerRef.current); resumeTimerRef.current = null; }
+                        resumeCountdownRef.current = null;
+                        setResumeCountdown(null);
+                        setScrollingPaused(false);
+                    } else {
+                        resumeCountdownRef.current = remaining;
+                        setResumeCountdown(remaining);
+                    }
+                }, 1000);
+            }, []);
 
             const cancelKeyCapture = useCallback(() => {
                 setKeyCaptureIndex(null);
@@ -683,6 +721,7 @@
             };
 
             const backToSetup = () => {
+                stopResumeCountdown();
                 setMode('scrolling_setup');
                 setIsActive(false);
                 setScrollingPaused(false);
@@ -693,6 +732,7 @@
             };
 
             const startLichtkrant = () => {
+                stopResumeCountdown();
                 setMode('scrolling');
                 setIsActive(true);
                 setScrollingPaused(false);
@@ -703,6 +743,7 @@
             };
 
             const handleScrollingGameOver = useCallback((stats) => {
+                stopResumeCountdown();
                 setIsActive(false);
                 setScrollingPaused(false);
                 setScrollStats(stats);
@@ -711,20 +752,26 @@
                     setScrollingHighScore(stats.score);
                     localStorage.setItem('scrollingHighScore', stats.score);
                 }
-            }, [scrollingHighScore]);
+            }, [scrollingHighScore, stopResumeCountdown]);
 
             const handleScrollMistake = useCallback((info) => {
+                stopResumeCountdown();
                 setScrollError(info);
                 setScrollingPaused(true);
-            }, []);
+            }, [stopResumeCountdown]);
 
+            // Na het herstellen van een fout: eerst 3 seconden aftellen voordat de noten weer gaan lopen,
+            // zodat de volgende noot rustig gelezen kan worden.
             const resolveScrollMistake = useCallback(() => {
                 setScrollError(null);
-                setScrollingPaused(false);
-            }, []);
+                startResumeCountdown(3);
+            }, [startResumeCountdown]);
 
             const pauseScrolling = useCallback(() => setScrollingPaused(true), []);
-            const resumeScrolling = useCallback(() => setScrollingPaused(false), []);
+            const resumeScrolling = useCallback(() => {
+                if (resumeCountdownRef.current !== null) return;
+                setScrollingPaused(false);
+            }, []);
 
             return (
                 <div className="min-h-[calc(100vh-53px)] flex flex-col items-center justify-center px-3 py-2 sm:px-4 sm:py-3">
@@ -954,7 +1001,7 @@
 
                                 {scrollingPaused && (
                                     <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-slate-950/85 p-3" role="alert">
-                                        <div className={`w-full max-w-xl rounded-2xl border p-4 text-center shadow-lg ${scrollError ? 'bg-red-950/95 border-red-500' : 'bg-slate-800 border-yellow-500'}`}>
+                                        <div className={`w-full max-w-xl rounded-2xl border p-4 text-center shadow-lg ${scrollError ? 'bg-red-950/95 border-red-500' : resumeCountdown !== null ? 'bg-slate-800 border-green-500' : 'bg-slate-800 border-yellow-500'}`}>
                                             {scrollError ? (
                                                 <>
                                                     <h2 className="text-lg sm:text-xl font-black text-white mb-1">
@@ -972,6 +1019,17 @@
                                                                 : 'Druk de juiste toetscombinatie in om verder te gaan.'}
                                                         </p>
                                                     )}
+                                                    <p className="text-slate-400 text-[11px] sm:text-xs mt-2">
+                                                        Na het herstellen krijg je 3 seconden om de volgende noot te lezen.
+                                                    </p>
+                                                </>
+                                            ) : resumeCountdown !== null ? (
+                                                <>
+                                                    <p className="text-xs uppercase tracking-widest text-green-400 font-bold mb-1">Goed hersteld</p>
+                                                    <p className="text-4xl sm:text-5xl font-black text-white leading-none" aria-live="polite">{resumeCountdown}</p>
+                                                    <p className="text-slate-200 text-sm sm:text-base mt-1">
+                                                        De Lichtkrant gaat weer lopen over {resumeCountdown} seconde{resumeCountdown === 1 ? '' : 'n'}. Lees de volgende noot vast.
+                                                    </p>
                                                 </>
                                             ) : (
                                                 <>
