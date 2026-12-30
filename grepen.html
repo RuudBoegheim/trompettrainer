@@ -999,87 +999,90 @@
                                     actionValvesRef={actionValvesRef}
                                 />
 
-                                {scrollingPaused && (
+                                {scrollingPaused && scrollError && (
                                     <div className="absolute inset-0 z-20 flex items-center justify-center rounded-2xl bg-slate-950/85 p-3" role="alert">
-                                        <div className={`w-full max-w-xl rounded-2xl border p-4 text-center shadow-lg ${scrollError ? 'bg-red-950/95 border-red-500' : resumeCountdown !== null ? 'bg-slate-800 border-green-500' : 'bg-slate-800 border-yellow-500'}`}>
-                                            {scrollError ? (
-                                                <>
-                                                    <h2 className="text-lg sm:text-xl font-black text-white mb-1">
-                                                        {scrollError.isMissed ? 'Gemist' : 'Fout'} — {scrollError.noteName}
-                                                    </h2>
-                                                    <p className="text-slate-200 text-sm sm:text-base">
-                                                        {scrollError.isRest
-                                                            ? 'Dit was een rust. Laat alle ventielen los en druk op Spatie om verder te gaan.'
-                                                            : `Juiste combinatie: ${scrollError.valves.map((isDown, index) => isDown ? `V${index + 1} (${formatKeyLabel(valveKeys[index])})` : null).filter(Boolean).join(' + ') || 'geen ventielen'}.`}
-                                                    </p>
-                                                    {!scrollError.isRest && (
-                                                        <p className="text-slate-300 text-xs sm:text-sm mt-1">
-                                                            {scrollError.valves.every(v => !v)
-                                                                ? 'Laat alle ventielen los en druk op Spatie om verder te gaan.'
-                                                                : 'Druk de juiste toetscombinatie in om verder te gaan.'}
-                                                        </p>
-                                                    )}
-                                                    <p className="text-slate-400 text-[11px] sm:text-xs mt-2">
-                                                        Na het herstellen krijg je 3 seconden om de volgende noot te lezen.
-                                                    </p>
-                                                </>
-                                            ) : resumeCountdown !== null ? (
-                                                <>
-                                                    <p className="text-xs uppercase tracking-widest text-green-400 font-bold mb-1">Goed hersteld</p>
-                                                    <p className="text-4xl sm:text-5xl font-black text-white leading-none" aria-live="polite">{resumeCountdown}</p>
-                                                    <p className="text-slate-200 text-sm sm:text-base mt-1">
-                                                        De Lichtkrant gaat weer lopen over {resumeCountdown} seconde{resumeCountdown === 1 ? '' : 'n'}. Lees de volgende noot vast.
-                                                    </p>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <h2 className="text-lg sm:text-xl font-black text-white mb-1">Gepauzeerd</h2>
-                                                    <p className="text-slate-300 text-sm sm:text-base">Druk op Spatie om verder te gaan.</p>
-                                                </>
+                                        <div className="w-full max-w-xl rounded-2xl border p-4 text-center shadow-lg bg-red-950/95 border-red-500">
+                                            <h2 className="text-lg sm:text-xl font-black text-white mb-1">
+                                                {scrollError.isMissed ? 'Gemist' : 'Fout'} — {scrollError.noteName}
+                                            </h2>
+                                            <p className="text-slate-200 text-sm sm:text-base">
+                                                {scrollError.isRest
+                                                    ? 'Dit was een rust. Laat alle ventielen los en druk op Spatie om verder te gaan.'
+                                                    : `Juiste combinatie: ${scrollError.valves.map((isDown, index) => isDown ? `V${index + 1} (${formatKeyLabel(valveKeys[index])})` : null).filter(Boolean).join(' + ') || 'geen ventielen'}.`}
+                                            </p>
+                                            {!scrollError.isRest && (
+                                                <p className="text-slate-300 text-xs sm:text-sm mt-1">
+                                                    {scrollError.valves.every(v => !v)
+                                                        ? 'Laat alle ventielen los en druk op Spatie om verder te gaan.'
+                                                        : 'Druk de juiste toetscombinatie in om verder te gaan.'}
+                                                </p>
                                             )}
+                                            <p className="text-slate-400 text-[11px] sm:text-xs mt-2">
+                                                Na het herstellen krijg je 3 seconden om de volgende noot te lezen.
+                                            </p>
                                         </div>
                                     </div>
                                 )}
                             </div>
 
-                            {/* Ventielen */}
+                            {/* Ventielen / aftelling (onder de notenbalk, zodat de noten altijd zichtbaar blijven) */}
                             <div className="w-full pt-2 px-2">
-                                <div className="flex justify-center gap-10 sm:gap-16 mb-1 relative max-w-md mx-auto">
-                                    <div className="absolute top-1/2 left-8 right-8 h-4 bg-gradient-to-b from-yellow-300 to-yellow-600 rounded shadow-inner -z-10 transform -translate-y-1/2"></div>
-                                    {[0, 1, 2].map((valveIndex) => (
-                                        <div key={valveIndex} className="flex flex-col items-center">
-                                            <button
-                                                type="button"
-                                                aria-label={`Ventiel ${valveIndex + 1}`}
-                                                onMouseDown={() => pressValve(valveIndex)}
-                                                onMouseUp={() => releaseValve(valveIndex)}
-                                                onMouseLeave={() => releaseValve(valveIndex)}
-                                                onTouchStart={(e) => { e.preventDefault(); pressValve(valveIndex); }}
-                                                onTouchEnd={(e) => { e.preventDefault(); releaseValve(valveIndex); }}
-                                                onTouchCancel={() => releaseValve(valveIndex)}
-                                                className={`w-14 h-16 sm:w-16 sm:h-20 rounded-t-xl border-4 transition-all duration-75 relative shadow-lg
-                                                ${valves[valveIndex]
-                                                    ? 'bg-yellow-600 border-yellow-700 translate-y-4 shadow-none'
-                                                    : 'bg-gradient-to-b from-yellow-200 to-yellow-500 border-yellow-600 -translate-y-1'
-                                                }`}
-                                            >
-                                                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-9 h-3.5 rounded-full bg-white opacity-40"></div>
-                                            </button>
-                                            <span className="mt-5 font-bold text-slate-400">V{valveIndex + 1}</span>
+                                {resumeCountdown !== null ? (
+                                    <div className="max-w-xl mx-auto rounded-2xl border border-green-500 bg-slate-800 px-4 py-3 text-center shadow-lg" role="status" aria-live="polite">
+                                        <div className="flex items-center justify-center gap-3 flex-wrap">
+                                            <span className="text-xs uppercase tracking-widest text-green-400 font-bold">Goed hersteld</span>
+                                            <span className="text-3xl font-black text-white leading-none">{resumeCountdown}</span>
+                                            <span className="text-slate-200 text-sm">seconde{resumeCountdown === 1 ? '' : 'n'} tot de Lichtkrant weer loopt</span>
                                         </div>
-                                    ))}
-                                </div>
+                                        <p className="text-slate-400 text-xs mt-1.5">
+                                            De notenbalk staat stil: lees de volgende noot rustig in de balk. Daarna gaan de ventielen weer tevoorschijn.
+                                        </p>
+                                    </div>
+                                ) : scrollingPaused && !scrollError ? (
+                                    <div className="max-w-xl mx-auto rounded-2xl border border-yellow-500 bg-slate-800 px-4 py-3 text-center shadow-lg" role="status">
+                                        <h2 className="text-lg font-black text-white mb-0.5">Gepauzeerd</h2>
+                                        <p className="text-slate-300 text-sm">Druk op Spatie om verder te gaan.</p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="flex justify-center gap-10 sm:gap-16 mb-1 relative max-w-md mx-auto">
+                                            <div className="absolute top-1/2 left-8 right-8 h-4 bg-gradient-to-b from-yellow-300 to-yellow-600 rounded shadow-inner -z-10 transform -translate-y-1/2"></div>
+                                            {[0, 1, 2].map((valveIndex) => (
+                                                <div key={valveIndex} className="flex flex-col items-center">
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Ventiel ${valveIndex + 1}`}
+                                                        onMouseDown={() => pressValve(valveIndex)}
+                                                        onMouseUp={() => releaseValve(valveIndex)}
+                                                        onMouseLeave={() => releaseValve(valveIndex)}
+                                                        onTouchStart={(e) => { e.preventDefault(); pressValve(valveIndex); }}
+                                                        onTouchEnd={(e) => { e.preventDefault(); releaseValve(valveIndex); }}
+                                                        onTouchCancel={() => releaseValve(valveIndex)}
+                                                        className={`w-14 h-16 sm:w-16 sm:h-20 rounded-t-xl border-4 transition-all duration-75 relative shadow-lg
+                                                        ${valves[valveIndex]
+                                                            ? 'bg-yellow-600 border-yellow-700 translate-y-4 shadow-none'
+                                                            : 'bg-gradient-to-b from-yellow-200 to-yellow-500 border-yellow-600 -translate-y-1'
+                                                        }`}
+                                                    >
+                                                        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-9 h-3.5 rounded-full bg-white opacity-40"></div>
+                                                    </button>
+                                                    <span className="mt-5 font-bold text-slate-400">V{valveIndex + 1}</span>
+                                                </div>
+                                            ))}
+                                        </div>
 
-                                <p className="text-center text-slate-500 text-[11px] sm:text-xs mt-0.5">
-                                    Toetsenbord bediening sterk aangeraden:<br className="sm:hidden" />
-                                    {valveKeys.map((keyCode, index) => (
-                                        <kbd key={`key-hint-${index}`} className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">
-                                            {formatKeyLabel(keyCode)}
-                                        </kbd>
-                                    ))}
-                                    en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Spatiebalk</kbd> (pauze / hervat)
-                                    <br />Bij een noot zonder ventielen: niets indrukken.
-                                </p>
+                                        <p className="text-center text-slate-500 text-[11px] sm:text-xs mt-0.5">
+                                            Toetsenbord bediening sterk aangeraden:<br className="sm:hidden" />
+                                            {valveKeys.map((keyCode, index) => (
+                                                <kbd key={`key-hint-${index}`} className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">
+                                                    {formatKeyLabel(keyCode)}
+                                                </kbd>
+                                            ))}
+                                            en <kbd className="bg-slate-700 px-2 py-1 mx-1 rounded font-mono">Spatiebalk</kbd> (pauze / hervat)
+                                            <br />Bij een noot zonder ventielen: niets indrukken.
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         </div>
                     )}
